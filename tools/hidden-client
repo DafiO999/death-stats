@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 set -eu
 project=$(cd "$(dirname "$0")/.." && pwd)
-# --fabric <version> or --neoforge <version> picks the target to run instead of Fabric 26.4.
-target=fabric-26.4
+# Usage: hidden-client [--fabric|--forge|--neoforge <minecraft version>] [--world <name>] [gradle arguments]
+# Builds the release jars and starts Minecraft with the one for that version, Fabric 26.4.1 if none is named.
+# --world opens a world directly, since Minecraft 1.20.
+loader=fabric minecraft=26.4.1 world=()
 case "${1:-}" in
-    --neoforge|--fabric)
-        [[ -d "$project/${1#--}-${2:-}" && -n "${2:-}" ]] || { echo "Usage: $0 [--fabric|--neoforge <minecraft version>] [gradle arguments]" >&2; exit 2; }
-        target="${1#--}-$2"
+    --fabric|--forge|--neoforge)
+        [[ "${2:-}" =~ ^[0-9.]+$ ]] || { echo "Usage: $0 [--fabric|--forge|--neoforge <minecraft version>] [--world <name>] [gradle arguments]" >&2; exit 2; }
+        loader="${1#--}" minecraft="$2"
         shift 2
         ;;
 esac
+if [[ "${1:-}" == --world && -n "${2:-}" ]]; then
+    world=("$2")
+    shift 2
+fi
 if ! command -v Xvfb >/dev/null; then
     export PATH="$project/../witchcraft/.minecraft-qa/tools/usr/bin:$PATH"
 fi
@@ -21,13 +27,16 @@ export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
 export XAUTHORITY="$XDG_RUNTIME_DIR/Xauthority"
 touch "$XAUTHORITY"
 cookie=$(mcookie)
+# Clients that start at the same moment must not pick the same display.
+exec {display_lock}>"/tmp/death-stats-display-$UID.lock"
+flock "$display_lock"
 number=99
 while [[ -e "/tmp/.X$number-lock" || -e "/tmp/.X11-unix/X$number" ]]; do
     ((number+=1))
 done
 export DISPLAY=":$number"
 printf 'add %s . %s\n' "$DISPLAY" "$cookie" | xauth -q
-Xvfb "$DISPLAY" -screen 0 1920x1080x24 -nolisten tcp -noreset -auth "$XAUTHORITY" &
+Xvfb "$DISPLAY" -screen 0 1920x1080x24 -nolisten tcp -noreset -auth "$XAUTHORITY" {display_lock}>&- &
 display_pid=$!
 cleanup() {
     kill "$display_pid" 2>/dev/null || true
@@ -43,6 +52,9 @@ for ((i=0; i<100; i++)); do
     sleep .1
 done
 [[ -S "/tmp/.X11-unix/X$number" ]]
+exec {display_lock}>&-
 export DEATH_STATS_XVFB_PID="$display_pid"
+echo "Private display $DISPLAY, XAUTHORITY=$XAUTHORITY"
 cd "$project"
-./gradlew --no-daemon ":$target:runClient" "$@"
+./gradlew collectJars "$@"
+tools/client.py "$loader" "$minecraft" "${world[@]}"

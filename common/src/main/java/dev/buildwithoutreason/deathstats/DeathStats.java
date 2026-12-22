@@ -1,12 +1,14 @@
 package dev.buildwithoutreason.deathstats;
 
+import dev.buildwithoutreason.deathstats.core.LifeSession;
 import dev.buildwithoutreason.deathstats.core.LifeTracker;
 import dev.buildwithoutreason.deathstats.core.LifeTracker.Moment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-import net.minecraft.stats.Stat;
-import net.minecraft.stats.StatType;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.util.HashMap;
@@ -17,11 +19,8 @@ import java.util.Map;
  * Everything here runs on the client thread.
  */
 public final class DeathStats {
-    private static final Map<String, Integer> totals = new HashMap<>();
     private static StatsFile file;
-    private static LifeTracker tracker;
-    /** What the next statistics from the server are for, or null if nothing was asked. */
-    private static Moment awaited;
+    private static LifeSession session;
     private static LifeSummary summary;
 
     private DeathStats() {}
@@ -32,54 +31,55 @@ public final class DeathStats {
     }
 
     public static void onJoin() {
-        var minecraft = Minecraft.getInstance();
-        totals.clear();
+        Minecraft minecraft = Minecraft.getInstance();
         file = new StatsFile(minecraft.gameDirectory.toPath(), world(minecraft), minecraft.player.getUUID());
-        tracker = new LifeTracker(file.load());
-        request(Moment.JOIN);
+        session = new LifeSession(file.load());
+        begin(Moment.JOIN);
     }
 
     public static void onDeath() {
-        request(Moment.DEATH);
+        begin(Moment.DEATH);
     }
 
     public static void onRespawn() {
-        request(Moment.RESPAWN);
+        begin(Moment.RESPAWN);
     }
 
-    /** The server sends every total once after joining, then only those that changed. */
-    public static void onStats(Map<Stat<?>, Integer> changed) {
-        changed.forEach((stat, value) -> totals.put(id(stat), value));
-        if (awaited == null || tracker == null) return;
-        var before = tracker.state();
-        if (!tracker.record(awaited, totals)) return;
-        var state = tracker.state();
-        if (awaited == Moment.DEATH && state.lastLife() != null) summary = LifeSummary.of(state.lastLife());
-        awaited = null;
+    public static void onTick() {
+        if (session != null && !Minecraft.getInstance().isPaused() && session.tick()) ask();
+    }
+
+    public static void onStats(ClientboundAwardStatsPacket packet) {
+        if (session == null) return;
+        Map<String, Integer> changed = new HashMap<>();
+        Compat.stats(packet).forEach((stat, value) -> changed.put(Compat.id(stat), value));
+        LifeTracker.State before = session.state();
+        if (!session.answer(changed)) return;
+        LifeTracker.State state = session.state();
+        if (state.dead() && state.lastLife() != null) summary = LifeSummary.of(state.lastLife());
         if (state != before) file.save(state);
     }
 
-    private static void request(Moment moment) {
-        var connection = Minecraft.getInstance().getConnection();
+    private static void begin(Moment moment) {
         summary = null;
+        if (session == null) return;
+        session.begin(moment);
+        ask();
+    }
+
+    private static void ask() {
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
-        awaited = moment;
         connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.REQUEST_STATS));
     }
 
     private static String world(Minecraft minecraft) {
-        var local = minecraft.getSingleplayerServer();
+        IntegratedServer local = minecraft.getSingleplayerServer();
         if (local != null) {
             return "world:" + local.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();
         }
-        var server = minecraft.getCurrentServer();
+        ServerData server = minecraft.getCurrentServer();
         if (server == null) return "server";
-        return "server:" + (server.ip == null || server.ip.isBlank() ? server.name : server.ip);
-    }
-
-    /** For example {@code minecraft:mined/minecraft:stone}. */
-    private static <T> String id(Stat<T> stat) {
-        StatType<T> type = stat.getType();
-        return BuiltInRegistries.STAT_TYPE.getKey(type) + "/" + type.getRegistry().getKey(stat.getValue());
+        return "server:" + (server.ip == null || server.ip.trim().isEmpty() ? server.name : server.ip);
     }
 }

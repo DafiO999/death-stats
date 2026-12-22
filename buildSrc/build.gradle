@@ -1,0 +1,14 @@
+plugins { id 'groovy-gradle-plugin' }
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+    gradlePluginPortal()
+}
+
+dependencies {
+    implementation 'net.fabricmc:fabric-loom:1.20.1'
+    // Loom brings these two itself; naming them lets ForgeNames use them.
+    implementation 'net.fabricmc:tiny-remapper:0.15.0'
+    implementation 'net.fabricmc:mapping-io:0.8.0'
+}

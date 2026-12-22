@@ -15,9 +15,9 @@
   "environment": "client",
   "mixins": ["deathstats.mixins.json"],
   "depends": {
-    "fabricloader": ">=${fabricLoaderVersion}",
-    "minecraft": "${minecraftVersion}",
-    "java": ">=${javaVersion}",
-    "fabric-api": "*"
+    "fabricloader": ">=${fabricLoader}",
+    "minecraft": "${fabricRange}",
+    "java": ">=${java}",
+    "${fabricApi}": "*"
   }
 }

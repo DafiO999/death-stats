@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Checks the release jars in build/release/ and uploads them to CurseForge.
 
-Every Gradle target in settings.gradle named <loader>-<minecraft> makes one jar. Each jar becomes its own CurseForge file
-with a display name, its Minecraft version, its loader, Client, the mods it requires, and this version's section of
-CHANGELOG.md as its changelog. Before anything is uploaded, every jar is opened to confirm it declares the mod version,
-Minecraft version and loader it is published for, and nothing else.
+gradle/releases.json, which the build reads too, says which jars there are: one for each entry and each of its loaders.
+Each jar becomes its own CurseForge file with a display name, its Minecraft versions, its loader, Client, the mods it
+requires, and this version's section of CHANGELOG.md as its changelog. Before anything is uploaded, every jar is opened to
+confirm it declares the mod version, Minecraft versions and loader it is published for, and nothing else.
 
 Usage:
   curseforge_upload.py --verify                        check that the folder holds exactly the right jars; no tag needed
@@ -52,20 +52,35 @@ class Loader:
 
 LOADERS = {
     "fabric": Loader("Fabric", "fabric.mod.json"),
+    "forge": Loader("Forge", "META-INF/mods.toml"),
     "neoforge": Loader("NeoForge", "META-INF/neoforge.mods.toml"),
 }
 DESCRIPTORS = {"fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml"}
 
 # Required dependencies that come with the platform and need no CurseForge relation.
-PLATFORM_DEPENDENCIES = {"minecraft", "java", "neoforge", "fabricloader"}
+PLATFORM_DEPENDENCIES = {"minecraft", "java", "forge", "neoforge", "fabricloader"}
 # Other mods a jar may require, by mod id, with the CurseForge project to mark as a required dependency.
-DEPENDENCY_PROJECTS = {"fabric-api": "fabric-api"}
+# Fabric API was called just "fabric" up to Minecraft 1.16.5.
+DEPENDENCY_PROJECTS = {"fabric-api": "fabric-api", "fabric": "fabric-api"}
 
 
 @dataclass(frozen=True)
 class Target:
     loader: str
-    minecraft: str
+    versions: tuple  # every Minecraft version the jar is for, oldest first
+
+    @property
+    def minecraft(self):
+        """For example 1.20.1, or 1.21-1.21.11 for a jar that covers several versions."""
+        return self.versions[0] if len(self.versions) == 1 else f"{self.versions[0]}-{self.versions[-1]}"
+
+    @property
+    def declared_minecraft(self):
+        """The Minecraft versions as the mod descriptor of this loader writes them."""
+        first, last = self.versions[0], self.versions[-1]
+        if self.loader == "fabric":
+            return first if first == last else f">={first} <={last}"
+        return f"[{first}]" if first == last else f"[{first},{last}]"
 
 
 @dataclass
@@ -92,20 +107,19 @@ def version_key(version):
 
 
 def release_targets(root):
-    """One target per <loader>-<minecraft> project in settings.gradle, ordered by Minecraft version and loader."""
-    projects = re.findall(r"'([^']+)'", " ".join(re.findall(r"^include (.+)$", (root / "settings.gradle").read_text(
-        encoding="utf-8"), re.MULTILINE)))
+    """One target per entry and loader in gradle/releases.json, ordered by Minecraft version and loader."""
     targets = []
-    for project in projects:
-        if project == "core":
-            continue
-        loader, _, minecraft = project.partition("-")
-        if loader not in LOADERS or not re.fullmatch(r"\d+(\.\d+)+", minecraft):
-            raise ReleaseError(f"settings.gradle: {project} is not a <loader>-<minecraft> target.")
-        targets.append(Target(loader, minecraft))
+    for release in json.loads((root / "gradle" / "releases.json").read_text(encoding="utf-8")):
+        versions = release["versions"]
+        if not versions or versions != sorted(versions, key=version_key):
+            raise ReleaseError(f"releases.json: {versions} must name Minecraft versions, oldest first.")
+        for loader in release["loaders"]:
+            if loader not in LOADERS:
+                raise ReleaseError(f"releases.json: {loader} is not a known loader.")
+            targets.append(Target(loader, tuple(versions)))
     if not targets:
-        raise ReleaseError("settings.gradle has no release targets.")
-    return sorted(targets, key=lambda t: (version_key(t.minecraft), t.loader))
+        raise ReleaseError("releases.json has no releases.")
+    return sorted(targets, key=lambda t: (version_key(t.versions[0]), t.loader))
 
 
 def jar_name(version, target):
@@ -162,8 +176,8 @@ def inspect_jar(jar, target, version):
         require(metadata.get("id") == MOD_ID, f"mod id is {metadata.get('id')}, not {MOD_ID}")
         require(metadata.get("version") == version, f"mod version is {metadata.get('version')}, not {version}")
         depends = metadata.get("depends", {})
-        require(depends.get("minecraft") == target.minecraft,
-                f"declares Minecraft {depends.get('minecraft')}, not {target.minecraft}")
+        require(depends.get("minecraft") == target.declared_minecraft,
+                f"declares Minecraft {depends.get('minecraft')}, not {target.declared_minecraft}")
         required = set(depends)
     else:
         config = tomllib.loads(text)
@@ -172,10 +186,10 @@ def inspect_jar(jar, target, version):
         require(mods[0].get("version") == version, f"mod version is {mods[0].get('version')}, not {version}")
         dependencies = {entry["modId"]: entry for entry in config.get("dependencies", {}).get(MOD_ID, [])}
         minecraft_range = dependencies.get("minecraft", {}).get("versionRange")
-        require(minecraft_range == f"[{target.minecraft}]",
-                f"declares Minecraft {minecraft_range}, not [{target.minecraft}]")
+        require(minecraft_range == target.declared_minecraft,
+                f"declares Minecraft {minecraft_range}, not {target.declared_minecraft}")
         required = {mod for mod, entry in dependencies.items()
-                    if entry.get("type", "required") == "required"}
+                    if entry.get("type", "required") == "required" and entry.get("mandatory", True)}
 
     unknown = sorted(required - PLATFORM_DEPENDENCIES - set(DEPENDENCY_PROJECTS))
     require(not unknown, f"requires {', '.join(unknown)}, which has no CurseForge project in DEPENDENCY_PROJECTS")
@@ -183,7 +197,7 @@ def inspect_jar(jar, target, version):
 
 
 def plan_uploads(root, jars_dir, version):
-    """One upload per build target. The jar folder must hold exactly these jars, each checked against its target."""
+    """One upload per release target. The jar folder must hold exactly these jars, each checked against its target."""
     uploads, problems = [], []
     for target in release_targets(root):
         jar = jars_dir / jar_name(version, target)
@@ -195,12 +209,13 @@ def plan_uploads(root, jars_dir, version):
         except ReleaseError as error:
             problems.append(str(error))
             continue
-        tags = [(target.minecraft, "minecraft"), (LOADERS[target.loader].name, "loader")]
+        tags = [(minecraft, "minecraft") for minecraft in target.versions]
+        tags += [(LOADERS[target.loader].name, "loader")]
         tags += [(name, "environment") for name in ENVIRONMENT_TAGS]
         uploads.append(Upload(target, jar, display_name(version, target), tags, projects))
     expected = {jar_name(version, target) for target in release_targets(root)}
     for extra in sorted(path.name for path in jars_dir.glob("*.jar") if path.name not in expected):
-        problems.append(f"Unexpected {extra}: no target in settings.gradle makes it.")
+        problems.append(f"Unexpected {extra}: no entry in releases.json makes it.")
     if problems:
         raise ReleaseError("\n".join(problems))
     return uploads
@@ -294,7 +309,7 @@ def run(argv, root=ROOT, connect=CurseForge, out=print):
         requires = f", requires {', '.join(upload.required_projects)}" if upload.required_projects else ""
         out(f"{upload.jar.name}: \"{upload.display_name}\", {release_type(version)}, "
             f"{', '.join(name for name, _ in upload.tags)}{requires}")
-    out(f"{len(uploads)} jars, one per build target.")
+    out(f"{len(uploads)} jars, one per release target.")
     if args.verify:
         return
 

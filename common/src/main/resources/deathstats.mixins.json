@@ -1,7 +1,9 @@
 {
   "required": true,
+  "minVersion": "0.8",
   "package": "dev.buildwithoutreason.deathstats.mixin",
-  "compatibilityLevel": "JAVA_${javaVersion}",
-  "client": ["ClientPacketListenerMixin", "DeathScreenMixin"],
+  "plugin": "dev.buildwithoutreason.deathstats.VersionMixins",
+  "compatibilityLevel": "JAVA_${classVersion}",
+  "client": ["ClientPacketListenerMixin", "DeathScreenMixin", "MinecraftMixin"],
   "injectors": {"defaultRequire": 1}
 }

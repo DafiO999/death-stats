@@ -1,5 +1,7 @@
 package dev.buildwithoutreason.deathstats.core;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -11,15 +13,37 @@ import java.util.Map;
 public final class LifeTracker {
     public static final String DEATHS = "minecraft:custom/minecraft:deaths";
 
-    public enum Moment { JOIN, DEATH, RESPAWN }
+    public enum Moment {
+        JOIN, DEATH, RESPAWN
+    }
 
-    /**
-     * @param lifeStart totals at the start of the current life
-     * @param partial   whether {@code lifeStart} was taken after the life had already begun
-     * @param dead      whether the player died and hasn't respawned yet
-     * @param lastLife  the life that ended last, or null if none was recorded
-     */
-    public record State(Map<String, Integer> lifeStart, boolean partial, boolean dead, Life lastLife) {}
+    /** What has to be remembered between sessions. Saved as JSON by its field names. */
+    public static final class State {
+        private final Map<String, Integer> lifeStart;
+        private final boolean dead;
+        private final Life lastLife;
+
+        State(Map<String, Integer> lifeStart, boolean dead, Life lastLife) {
+            this.lifeStart = Collections.unmodifiableMap(new HashMap<>(lifeStart));
+            this.dead = dead;
+            this.lastLife = lastLife;
+        }
+
+        /** Totals at the start of the current life, or from when the mod first saw it. */
+        public Map<String, Integer> lifeStart() {
+            return lifeStart;
+        }
+
+        /** Whether the player died and hasn't respawned yet. */
+        public boolean dead() {
+            return dead;
+        }
+
+        /** The life that ended last, or null if none was recorded. */
+        public Life lastLife() {
+            return lastLife;
+        }
+    }
 
     private State state;
     /** Set by a death that isn't in the totals yet, or that happened before the mod was installed. */
@@ -40,29 +64,23 @@ public final class LifeTracker {
      * @return false if the totals are older than the moment, so newer ones must be waited for
      */
     public boolean record(Moment moment, Map<String, Integer> totals) {
-        return switch (moment) {
-            case JOIN -> {
-                join(totals);
-                yield true;
-            }
-            case DEATH -> die(totals);
-            case RESPAWN -> {
-                // This also runs when changing dimension, which doesn't start a new life.
-                if (state == null) join(totals);
-                else if (state.dead || unrecordedDeath || deaths(totals) != deaths(state.lifeStart)) start(totals, false);
-                unrecordedDeath = false;
-                yield true;
-            }
-        };
+        if (moment == Moment.DEATH) return die(totals);
+        // Respawning also happens when changing dimension, which doesn't start a new life.
+        if (moment == Moment.JOIN || state == null) join(totals);
+        else if (state.dead || unrecordedDeath || deaths(totals) != deaths(state.lifeStart)) {
+            start(totals);
+        }
+        if (moment != Moment.JOIN) unrecordedDeath = false;
+        return true;
     }
 
     private void join(Map<String, Integer> totals) {
         if (deaths(totals) == 0) {
             // Nobody has died here yet, so this life began with every total at zero, even if the mod is new.
-            state = new State(Map.of(), false, false, null);
+            state = new State(Collections.emptyMap(), false, null);
         } else if (state == null || deaths(totals) != deaths(state.lifeStart)) {
             // The player died without the mod, or the world was replaced.
-            start(totals, true);
+            start(totals);
         }
     }
 
@@ -73,15 +91,15 @@ public final class LifeTracker {
             return state.dead;
         }
         Life life = null;
-        if (state != null) life = Life.between(state.lifeStart, totals, state.partial);
-        else if (deaths(totals) == 1) life = Life.between(Map.of(), totals, false);
-        state = new State(Map.copyOf(totals), false, true, life);
+        if (state != null) life = Life.between(state.lifeStart, totals);
+        else if (deaths(totals) == 1) life = Life.between(Collections.emptyMap(), totals);
+        state = new State(totals, true, life);
         unrecordedDeath = false;
         return true;
     }
 
-    private void start(Map<String, Integer> totals, boolean partial) {
-        state = new State(Map.copyOf(totals), partial, false, state == null ? null : state.lastLife);
+    private void start(Map<String, Integer> totals) {
+        state = new State(totals, false, state == null ? null : state.lastLife);
     }
 
     private static int deaths(Map<String, Integer> totals) {

@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="MIT"
+issueTrackerURL="https://github.com/DafiO999/death-stats/issues"
+clientSideOnly=true
+
+[[mods]]
+modId="deathstats"
+version="${version}"
+displayName="Death Stats"
+displayURL="https://github.com/DafiO999/death-stats"
+logoFile="deathstats.png"
+authors="BuildWithoutReason"
+description='''Shows what you did since your last death on the death screen: time survived, mobs killed, distance travelled and more.'''
+
+[[dependencies.deathstats]]
+modId="minecraft"
+mandatory=true
+versionRange="${mavenRange}"
+ordering="NONE"
+side="CLIENT"

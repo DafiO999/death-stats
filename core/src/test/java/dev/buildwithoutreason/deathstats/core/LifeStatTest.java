@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LifeStatTest {
     private static int count(LifeStat stat, Map<String, Integer> gained) {
-        return stat.in(new Life(gained, false), "minecraft:stone"::equals);
+        return stat.in(new Life(gained), "minecraft:stone"::equals);
     }
 
     @Test
@@ -37,7 +37,7 @@ class LifeStatTest {
 
     @Test
     void ignoresTotalsThatShrank() {
-        assertEquals(Map.of("b", 2), Life.between(Map.of("a", 5, "b", 1), Map.of("a", 3, "b", 3), false).gained());
+        assertEquals(Map.of("b", 2), Life.between(Map.of("a", 5, "b", 1), Map.of("a", 3, "b", 3)).gained());
     }
 
     @Test

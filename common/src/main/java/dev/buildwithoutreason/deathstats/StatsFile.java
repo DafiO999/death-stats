@@ -2,9 +2,9 @@ package dev.buildwithoutreason.deathstats;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
-import com.mojang.logging.LogUtils;
 import dev.buildwithoutreason.deathstats.core.LifeTracker;
-import org.slf4j.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 /** Keeps the current life of one player in one world or server between sessions. */
 final class StatsFile {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger("Death Stats");
     private static final Gson GSON = new Gson();
 
     private final Path path;
@@ -30,7 +30,8 @@ final class StatsFile {
     LifeTracker.State load() {
         if (!Files.exists(path)) return null;
         try {
-            var state = GSON.fromJson(Files.readString(path), LifeTracker.State.class);
+            String json = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+            LifeTracker.State state = GSON.fromJson(json, LifeTracker.State.class);
             return state == null || state.lifeStart() == null ? null : state;
         } catch (IOException | JsonParseException e) {
             LOGGER.warn("Could not read {}", path, e);
@@ -42,7 +43,7 @@ final class StatsFile {
         try {
             Files.createDirectories(path.getParent());
             Path unfinished = path.resolveSibling(path.getFileName() + ".tmp");
-            Files.writeString(unfinished, GSON.toJson(state));
+            Files.write(unfinished, GSON.toJson(state).getBytes(StandardCharsets.UTF_8));
             Files.move(unfinished, path, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             LOGGER.warn("Could not save {}", path, e);
