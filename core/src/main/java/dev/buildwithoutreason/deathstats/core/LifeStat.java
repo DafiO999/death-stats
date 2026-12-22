@@ -1,10 +1,12 @@
 package dev.buildwithoutreason.deathstats.core;
 
+import java.util.Map;
 import java.util.function.Predicate;
 
 /** The statistics the death screen can show, most interesting first. */
 public enum LifeStat {
-    TIME_SURVIVED(Format.TIME, "deathstats.survived", custom("play_time")),
+    /** Before Minecraft 1.17 the same statistic had another name. */
+    TIME_SURVIVED(Format.TIME, "deathstats.survived", custom("play_time").or(custom("play_one_minute"))),
     MOB_KILLS(Format.COUNT, "stat.minecraft.mob_kills", custom("mob_kills")),
     DISTANCE(Format.DISTANCE, "deathstats.distance",
             stat -> stat.startsWith("minecraft:custom/") && stat.endsWith("_one_cm") && !stat.endsWith(":fall_one_cm")),
@@ -42,7 +44,7 @@ public enum LifeStat {
                 ? stat -> stat.startsWith(USED) && isBlock.test(stat.substring(USED.length()))
                 : includes;
         long sum = 0;
-        for (var entry : life.gained().entrySet()) {
+        for (Map.Entry<String, Integer> entry : life.gained().entrySet()) {
             if (counted.test(entry.getKey())) sum += entry.getValue();
         }
         return (int) Math.min(sum, Integer.MAX_VALUE);

@@ -1,0 +1,21 @@
+// The class Forge and NeoForge load the mod by. It never changes between Minecraft versions, except on Forge 1.16.5.
+['forge1165', 'forge', 'neoforge'].each { loader ->
+    sourceSets.create(loader) {
+        java.srcDirs = ["$loader/src/main/java"]
+        resources.srcDirs = []
+    }
+}
+
+dependencies {
+    forge1165CompileOnly("net.minecraftforge:forge:${forge_1_16_5_version}:universal") { transitive = false }
+    forge1165CompileOnly 'org.apache.commons:commons-lang3:3.5'
+    forgeCompileOnly("net.minecraftforge:javafmllanguage:${forge_1_18_2_version}") { transitive = false }
+    neoforgeCompileOnly("net.neoforged.fancymodloader:loader:${neoforge_loader_version}") { transitive = false }
+    neoforgeCompileOnly 'net.neoforged:mergetool:2.0.0:api'
+}
+
+def javaVersions = [compileForge1165Java: 8, compileForgeJava: 17, compileNeoforgeJava: 21]
+tasks.withType(JavaCompile).matching { it.name in javaVersions }.configureEach {
+    options.release = javaVersions[name]
+    options.compilerArgs << '-Xlint:-options'
+}

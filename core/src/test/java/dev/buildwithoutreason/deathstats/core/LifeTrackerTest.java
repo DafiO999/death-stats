@@ -27,7 +27,6 @@ class LifeTrackerTest {
         tracker.record(Moment.RESPAWN, totals(1, 12));
         tracker.record(Moment.DEATH, totals(2, 15));
         assertEquals(3, jumps(tracker));
-        assertFalse(tracker.state().lastLife().partial());
     }
 
     @Test
@@ -36,19 +35,17 @@ class LifeTrackerTest {
         tracker.record(Moment.JOIN, totals(0, 50));
         tracker.record(Moment.DEATH, totals(1, 60));
         assertEquals(60, jumps(tracker));
-        assertFalse(tracker.state().lastLife().partial());
     }
 
     @Test
-    void lifeJoinedMidwayIsPartial() {
+    void lifeJoinedMidwayCountsFromThere() {
         var tracker = new LifeTracker(null);
         tracker.record(Moment.JOIN, totals(4, 50));
         tracker.record(Moment.DEATH, totals(5, 60));
         assertEquals(10, jumps(tracker));
-        assertTrue(tracker.state().lastLife().partial());
         tracker.record(Moment.RESPAWN, totals(5, 60));
         tracker.record(Moment.DEATH, totals(6, 61));
-        assertFalse(tracker.state().lastLife().partial());
+        assertEquals(1, jumps(tracker));
     }
 
     @Test
@@ -61,18 +58,16 @@ class LifeTrackerTest {
         second.record(Moment.JOIN, totals(3, 20));
         second.record(Moment.DEATH, totals(4, 26));
         assertEquals(20, jumps(second));
-        assertFalse(second.state().lastLife().partial());
     }
 
     @Test
-    void deathWithoutTheModStartsAPartialLife() {
+    void deathWithoutTheModStartsANewLife() {
         var first = new LifeTracker(null);
         first.record(Moment.JOIN, totals(0, 0));
         var second = new LifeTracker(first.state());
         second.record(Moment.JOIN, totals(2, 30));
         second.record(Moment.DEATH, totals(3, 34));
         assertEquals(4, jumps(second));
-        assertTrue(second.state().lastLife().partial());
     }
 
     @Test
@@ -94,7 +89,6 @@ class LifeTrackerTest {
         tracker.record(Moment.RESPAWN, totals(3, 21));
         tracker.record(Moment.DEATH, totals(4, 26));
         assertEquals(5, jumps(tracker));
-        assertFalse(tracker.state().lastLife().partial());
     }
 
     @Test

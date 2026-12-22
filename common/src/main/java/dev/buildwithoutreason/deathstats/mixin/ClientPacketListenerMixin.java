@@ -24,6 +24,6 @@ public abstract class ClientPacketListenerMixin {
 
     @Inject(method = "handleAwardStats", at = @At("TAIL"))
     private void deathstats$stats(ClientboundAwardStatsPacket packet, CallbackInfo ci) {
-        DeathStats.onStats(packet.stats());
+        DeathStats.onStats(packet);
     }
 }

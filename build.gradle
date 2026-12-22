@@ -1,25 +1,138 @@
-plugins {
-    id 'base'
-    id 'net.fabricmc.fabric-loom-remap' apply false
-    id 'net.fabricmc.fabric-loom' apply false
-    id 'net.neoforged.moddev' apply false
+plugins { id 'base' }
+
+/*
+ * gradle/releases.json has every release jar; the CurseForge upload reads it too. Each entry makes one jar per loader.
+ *   versions         the Minecraft versions the jar is for, oldest first
+ *   java             the Java version they run with
+ *   builds           the first Minecraft version each build is for, and the folder of versions/ it is compiled from
+ *   resourceFormats  the oldest and newest resource pack format of these versions, which Forge asks for
+ *   mcpConfig        Forge's names for what is in Minecraft, which it used up to 1.20.1
+ */
+def releases = new groovy.json.JsonSlurper().parse(file('gradle/releases.json'))
+// Forge's Mixin knows no level above Java 21.
+def classVersion = { release -> Math.min(release.java, 21) }
+def isAtLeast = { String version, String oldest ->
+    org.gradle.util.internal.VersionNumber.parse(version) >= org.gradle.util.internal.VersionNumber.parse(oldest)
+}
+
+allprojects {
+    group = 'dev.buildwithoutreason.deathstats'
+    version = rootProject.mod_version
 }
 
 subprojects {
-    group = 'dev.buildwithoutreason.deathstats'
-    version = rootProject.mod_version
-    repositories { mavenCentral() }
+    apply plugin: 'java'
+    repositories {
+        mavenCentral()
+        maven {
+            url = 'https://maven.minecraftforge.net/'
+            content { includeGroupByRegex 'net\\.minecraftforge.*|de\\.oceanlabs\\.mcp' }
+        }
+        maven {
+            url = 'https://maven.neoforged.net/releases'
+            content { includeGroupByRegex 'net\\.neoforged.*' }
+        }
+    }
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+}
+
+releases.each { release ->
+    release.builds.values().each { String game ->
+        configure(project(":minecraft-$game")) {
+            // Minecraft 26.1 was the first version published with readable names.
+            boolean obfuscated = !isAtLeast(game, '26.1')
+            apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+            sourceSets.main {
+                java.srcDirs = [rootProject.file('core/src/main/java'), rootProject.file('common/src/main/java'), 'src/main/java']
+                if (isAtLeast(game, '1.21')) java.srcDir rootProject.file('versions/since-1.21/src/main/java')
+                // Compiled only where its target exists, because Fabric's names for it are looked up there.
+                java.srcDir rootProject.file("versions/${isAtLeast(game, '1.21.11') ? 'since-1.21.11' : 'until-1.21.10'}/src/main/java")
+            }
+            tasks.named('compileJava') {
+                options.release = classVersion(release)
+                // Java 8 is old enough for the compiler to warn about it.
+                options.compilerArgs << '-Xlint:-options'
+            }
+            dependencies {
+                minecraft "com.mojang:minecraft:$game"
+                if (obfuscated) mappings loom.officialMojangMappings()
+                add(obfuscated ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}")
+            }
+            if (release.mcpConfig) {
+                configurations { mcpConfig }
+                dependencies { mcpConfig "de.oceanlabs.mcp:mcp_config:${release.mcpConfig}@zip" }
+                tasks.register('forgeNames', ForgeNames) {
+                    classes.from(sourceSets.main.output.classesDirs)
+                    it.minecraft.from(sourceSets.main.compileClasspath)
+                    mojangNames.fileProvider(provider { loom.mappingsFile })
+                    mcpConfig.fileProvider(provider { configurations.mcpConfig.singleFile })
+                    renameClasses = !isAtLeast(game, '1.17')
+                    output = layout.buildDirectory.dir('forge-names')
+                }
+            }
+        }
+    }
+}
+
+def releaseJars = releases.collectMany { release ->
+    release.loaders.collect { String loader ->
+        String first = release.versions.first(), last = release.versions.last()
+        String covered = first == last ? first : "$first-$last"
+        // Forge up to 1.20.1 and Fabric up to 1.21.11 run with their own names for what is in Minecraft.
+        boolean fabricNames = loader == 'fabric' && !isAtLeast(first, '26.1')
+        def classes = release.builds.values().collect { String game ->
+            def build = project(":minecraft-$game")
+            if (fabricNames) return zipTree(build.tasks.named('remapJar').flatMap { jar -> jar.archiveFile })
+            loader == 'forge' && release.mcpConfig ? build.tasks.named('forgeNames') : build.sourceSets.main.output.classesDirs
+        }
+        def entry = project(':loaders').provider {
+            loader == 'fabric' ? [] : project(':loaders').sourceSets[loader == 'forge' && first == '1.16.5' ? 'forge1165' : loader].output.classesDirs
+        }
+        tasks.register("${loader}Jar$covered", Jar) {
+            archiveFileName = "death-stats-$loader-$covered-${version}.jar"
+            destinationDirectory = layout.buildDirectory.dir('jars')
+            // Every build has the shared classes, and the first build, for the oldest version, provides them.
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            includeEmptyDirs = false
+            classes.each { from(it) { include 'dev/**' } }
+            from entry
+            def mixins = release.builds.collect { since, game ->
+                def text = isAtLeast(since, '1.21.11') ? 'VisitedTextMixin' : 'RenderedTextMixin'
+                "$since $text v${game.replace('.', '_')}.DrawMixin"
+            }
+            def metadata = [
+                    version     : version,
+                    java        : release.java,
+                    classVersion: classVersion(release),
+                    fabricRange : first == last ? first : ">=$first <=$last",
+                    mavenRange  : first == last ? "[$first]" : "[$first,$last]",
+                    formats     : release.resourceFormats,
+                    fabricLoader: rootProject.fabric_loader_version,
+                    // Fabric API got its present ID after 1.16.5.
+                    fabricApi   : first == '1.16.5' ? 'fabric' : 'fabric-api',
+                    // NeoForge renamed this key in 26.1 and warns players about the old one.
+                    iconKey     : isAtLeast(first, '26.1') ? 'iconFile' : 'logoFile',
+                    versions    : mixins.join('\n')]
+            inputs.properties metadata.collectEntries { key, value -> [key, value.toString()] }
+            from(['common/src/main/resources', "loaders/$loader/src/main/resources"]) {
+                filesMatching(['fabric.mod.json', 'META-INF/*mods.toml', 'pack.mcmeta', 'deathstats.mixins.json', 'deathstats.versions']) { expand metadata }
+            }
+            // Forge up to 1.18.2 crashes in its list of mods if the icon is in a folder.
+            if (loader == 'forge') from('images/curseforge/icon.png') { rename { 'deathstats.png' } }
+            else from('images/curseforge/icon.png') { into 'assets/deathstats' }
+            from 'LICENSE'
+            if (loader == 'forge') manifest.attributes 'MixinConfigs': 'deathstats.mixins.json'
+            // Tells the development tools of other Fabric mods how to read this jar.
+            if (fabricNames) manifest.attributes 'Fabric-Mapping-Namespace': 'intermediary', 'Fabric-Loom-Mixin-Remap-Type': 'static'
+        }
+    }
 }
 
 tasks.register('collectJars', Sync) {
     group = 'build'
-    description = 'Collects the installable jar of every target in build/release/.'
-    dependsOn subprojects.collect { "${it.path}:build" }
+    description = 'Collects every release jar in build/release/.'
+    from releaseJars
     into layout.buildDirectory.dir('release')
-    subprojects.findAll { it.name != 'core' }.each { target ->
-        from(target.layout.buildDirectory.dir('libs')) {
-            include "*-${target.version}.jar"
-        }
-    }
 }
-tasks.named('build') { dependsOn 'collectJars' }
+tasks.named('build') { dependsOn 'collectJars', ':core:test' }

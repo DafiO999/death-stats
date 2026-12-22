@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "Death Stats",
+    "pack_format": ${formats[0]},
+    "supported_formats": [${formats[0]}, ${formats[1]}],
+    "min_format": ${formats[0]},
+    "max_format": ${formats[1]}
+  }
+}

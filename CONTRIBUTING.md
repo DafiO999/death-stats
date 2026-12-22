@@ -22,13 +22,18 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - The mod saves the current life of each player for every world and server in the `deathstats` folder. Lives saved by an earlier release must still load.
 - The numbers come from Minecraft's own statistics, so they work on servers without the mod. Show only what the server already tells the player.
-- A life the mod didn't see from the start says so on the death screen. Never show a guess as a fact.
+- A life the mod didn't see from the start is counted from the moment it first saw it. Never fill in the missing part with a guess.
 
 ### Every Minecraft version builds
 
-- The mod ships one jar for each Minecraft version and loader: 1.21.1 and 26.4, on Fabric and NeoForge.
+- The mod ships 12 jars, one for each loader of each entry in `gradle/releases.json`:
+  - Minecraft 26.1 to 26.4.1 on Fabric, Forge and NeoForge
+  - Minecraft 1.21 to 1.21.11 on Fabric, Forge and NeoForge
+  - Minecraft 1.20.1, 1.18.2 and 1.16.5, each on Fabric and Forge
 - `core/` splits statistics into lives and lays out the panel. It doesn't use Minecraft classes, so its unit tests run without the game.
-- `common/` holds the code and resources every version uses, `versions/<minecraft>/` the drawing code of each Minecraft version, and `loaders/<loader>/` each loader's metadata. Put a version difference in `versions/`, and keep it small.
+- `common/` holds the code and resources every version uses, `versions/<minecraft>/` the code that differs between Minecraft versions, and `loaders/<loader>/` each loader's entry point and metadata. Put a version difference in `versions/`, and keep it small.
+- A jar for several Minecraft versions holds one build for each group of versions that share their drawing code, and picks the right one when the game starts. To support a new version, add it to `gradle/releases.json`, and add a folder in `versions/` only if the newest build doesn't work there.
+- `core/` and `common/` also run on Java 8, which Minecraft 1.16.5 uses, so they can't use records or other newer Java features.
 - Don't release a version without building it and dying in it in the game.
 
 ### Code
@@ -96,31 +101,31 @@ The mod is developed with the help of AI tools, and you may use them too.
 - Keep each pull request to one topic. Open it as a draft if you want early feedback.
 - Update `README.md` in the same pull request when your change adds or changes something it describes, such as a statistic, a supported version or compatibility with another mod. New screenshots follow the [Art and images](#art-and-images) rules.
 - Don't change `mod_version` or add a release section to `CHANGELOG.md`; core developers do both when releasing. The player-facing summary in your description is what goes into the changelog.
-- CI must pass: the unit tests and all four jars.
+- CI must pass: the unit tests and all 12 jars.
 - Answer review comments by pushing new commits. Don't force-push while a review is in progress unless a reviewer asks you to rebase.
 - Pull requests are squash-merged, which keeps the history of `main` linear.
 
 ## Testing
 
-You need Java 21 and 25. Run this before you open a pull request:
+You need Java 25. Run this before you open a pull request:
 
 ```bash
 ./gradlew build
 ```
 
-It runs the unit tests and builds all four jars into `build/release/`.
+It runs the unit tests and builds all 12 jars into `build/release/`.
 
-Then try the change in the game. Launch a development client on its private display, on Fabric 26.4 or on the version and loader you name:
+Then try the change in the game. This starts Minecraft with the release jar on a private display, on Fabric 26.4.1 or on the version and loader you name:
 
 ```bash
 ./tools/hidden-client
 ```
 
 ```bash
-./tools/hidden-client --neoforge 1.21.1
+./tools/hidden-client --forge 1.20.1
 ```
 
-For anything you can see, check at least one 1.21.x and one 26.x version. Die, respawn and die again, and rejoin while dead: each death screen shows only the life that just ended.
+For anything you can see, check at least one 1.21.x version, one 26.x version and one older version. Die, respawn and die again, and rejoin while dead: each death screen shows only the life that just ended.
 
 ## Versions
 
@@ -139,7 +144,7 @@ Core developers follow every rule above, including pull requests and CI for thei
 - **Releases:**
   1. Open a release pull request that sets `mod_version` in `gradle.properties`, adds the new version at the top of `CHANGELOG.md` and updates the README where needed. Title it `Release X.Y.Z: <short summary>`.
   2. After CI passes, squash-merge it.
-  3. When the maintainer declares the version complete, tag the merge commit `vX.Y.Z`. CI builds the four jars, publishes them on GitHub Releases and uploads them to CurseForge, each with this version's changelog section. It checks the tag, the changelog and the CurseForge tags before publishing anything.
+  3. When the maintainer declares the version complete, tag the merge commit `vX.Y.Z`. CI builds the 12 jars, publishes them on GitHub Releases and uploads them to CurseForge, each with this version's changelog section. It checks the tag, the changelog and the CurseForge tags before publishing anything.
 - **Local material:** release upload notes, the CurseForge description and other working notes stay in the ignored `docs/` folder and are never committed.
 
 ### AI agents

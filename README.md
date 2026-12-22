@@ -6,8 +6,8 @@
 
 <p align="center">
   <a href="https://github.com/DafiO999/death-stats/actions/workflows/build.yml"><img alt="Build" src="https://github.com/DafiO999/death-stats/actions/workflows/build.yml/badge.svg"></a>
-  <img alt="Minecraft 1.21.1 and 26.4" src="https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.4-62B47A">
-  <img alt="Fabric and NeoForge" src="https://img.shields.io/badge/loader-Fabric%20%7C%20NeoForge-E68C37">
+  <img alt="Minecraft 1.16.5, 1.18.2, 1.20.1, 1.21 to 1.21.11 and 26.1 to 26.4.1" src="https://img.shields.io/badge/Minecraft-1.16.5%20%7C%201.18.2%20%7C%201.20.1%20%7C%201.21--1.21.11%20%7C%2026.1--26.4.1-62B47A">
+  <img alt="Fabric, Forge and NeoForge" src="https://img.shields.io/badge/loader-Fabric%20%7C%20Forge%20%7C%20NeoForge-E68C37">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
@@ -27,7 +27,7 @@ To make room, the title moves up and the buttons sit side by side. If there is n
 
 - **Every world and server is separate.** Your current life is remembered when you leave and continues when you come back.
 - **It works on any server.** Only you need the mod: the numbers come from Minecraft's own statistics.
-- **Added the mod to an old world?** Your first death there says *Partly Recorded*, because the mod didn't see how that life began. From the next life on, everything is counted.
+- **Added the mod to an old world?** If you have died there before, your current life is counted from the moment you added the mod. From the next life on, everything is counted.
 
 ## Download
 
@@ -35,36 +35,44 @@ Every push to `main` builds the jars: open the latest [build](https://github.com
 
 | Minecraft | Loader | File | Java |
 |---|---|---|---|
-| 26.4 | Fabric | `death-stats-fabric-26.4-<version>.jar` | 25 |
-| 26.4 | NeoForge | `death-stats-neoforge-26.4-<version>.jar` | 25 |
-| 1.21.1 | Fabric | `death-stats-fabric-1.21.1-<version>.jar` | 21 |
-| 1.21.1 | NeoForge | `death-stats-neoforge-1.21.1-<version>.jar` | 21 |
+| 26.1 to 26.4.1 | Fabric | `death-stats-fabric-26.1-26.4.1-<version>.jar` | 25 |
+| 26.1 to 26.4.1 | Forge | `death-stats-forge-26.1-26.4.1-<version>.jar` | 25 |
+| 26.1 to 26.4.1 | NeoForge | `death-stats-neoforge-26.1-26.4.1-<version>.jar` | 25 |
+| 1.21 to 1.21.11 | Fabric | `death-stats-fabric-1.21-1.21.11-<version>.jar` | 21 |
+| 1.21 to 1.21.11 | Forge | `death-stats-forge-1.21-1.21.11-<version>.jar` | 21 |
+| 1.21 to 1.21.11 | NeoForge | `death-stats-neoforge-1.21-1.21.11-<version>.jar` | 21 |
+| 1.20.1 | Fabric | `death-stats-fabric-1.20.1-<version>.jar` | 17 |
+| 1.20.1 | Forge | `death-stats-forge-1.20.1-<version>.jar` | 17 |
+| 1.18.2 | Fabric | `death-stats-fabric-1.18.2-<version>.jar` | 17 |
+| 1.18.2 | Forge | `death-stats-forge-1.18.2-<version>.jar` | 17 |
+| 1.16.5 | Fabric | `death-stats-fabric-1.16.5-<version>.jar` | 8 |
+| 1.16.5 | Forge | `death-stats-forge-1.16.5-<version>.jar` | 8 |
 
-On Fabric, also install [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) for your Minecraft version. NeoForge needs nothing else.
+On Fabric, also install [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) for your Minecraft version. Forge and NeoForge need nothing else.
 
 ## Building from source
 
-You need Java 21 and 25. The Gradle wrapper is included.
+You need Java 25. The Gradle wrapper is included.
 
 ```bash
 ./gradlew build
 ```
 
-It runs the unit tests and puts all four jars in `build/release/`. To try the mod on Linux, start a client on its own hidden display (needs Xvfb):
+It runs the unit tests and puts all 12 jars in `build/release/`. To try the mod on Linux, start a client on its own hidden display (needs Xvfb):
 
 ```bash
 ./tools/hidden-client
 ```
 
-That runs Fabric 26.4. Name another target with `--fabric 1.21.1`, `--neoforge 26.4` or `--neoforge 1.21.1`.
+That runs Minecraft 26.4.1 on Fabric with the release jar for it. Name any other supported version with `--fabric`, `--forge` or `--neoforge`, for example `--forge 1.20.1`. The first start of a version downloads the game and its loader. Versions before 26.1 also need the Java version from the table above.
 
 ### Project layout
 
 - `core/` splits statistics into lives and lays out the panel, without any Minecraft classes. Its unit tests run without the game.
 - `common/` holds the code and resources every version uses.
-- `versions/` holds the drawing code for each Minecraft version.
-- `loaders/` holds the Fabric and NeoForge metadata.
-- `fabric-*/` and `neoforge-*/` are the Gradle targets that put these together, one for each jar.
+- `versions/` holds the code that differs between Minecraft versions, in a folder for each version it is compiled with.
+- `loaders/` holds the entry points and metadata for Fabric, Forge and NeoForge.
+- `gradle/releases.json` lists the release jars: which Minecraft versions and loaders each is for, and which folders of `versions/` go into it.
 
 ## Contributing
 
