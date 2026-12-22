@@ -14,6 +14,7 @@ import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -61,6 +62,8 @@ public final class DeathStats {
         file = new StatsFile(minecraft.gameDirectory.toPath(), world(minecraft), minecraft.player.getUUID());
         session = new LifeSession(file.load());
         begin(Moment.JOIN);
+        // The first summary takes the longest, so it is made here behind the loading screen and not at the first death.
+        LifeSummary.of(new Life(Collections.emptyMap()), settings());
     }
 
     public static void onDeath() {

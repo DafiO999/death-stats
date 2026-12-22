@@ -4,6 +4,7 @@ import dev.buildwithoutreason.deathstats.core.LifeTracker.Moment;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * Collects the server's answers about statistics and hands them to the {@link LifeTracker}.
@@ -17,20 +18,22 @@ public final class LifeSession {
     private static final String TIME = "minecraft:custom/minecraft:play_one_minute";
 
     private final Map<String, Integer> totals = new HashMap<>();
-    private final LifeTracker tracker;
+    private final Supplier<LifeTracker.State> saved;
+    /** Null until the saved state is needed, which gives it time to load. */
+    private LifeTracker tracker;
     /** What the next answer is for, or null if nothing was asked. */
     private Moment awaited;
     private boolean refused;
     private int ticksSinceMoment;
     private int ticksSinceTotals;
 
-    /** @param state the saved state for this world and player, or null if there is none */
-    public LifeSession(LifeTracker.State state) {
-        tracker = new LifeTracker(state);
+    /** @param saved gives the saved state for this world and player, or null if there is none */
+    public LifeSession(Supplier<LifeTracker.State> saved) {
+        this.saved = saved;
     }
 
     public LifeTracker.State state() {
-        return tracker.state();
+        return tracker().state();
     }
 
     /** Something happened that the caller now asks the server's statistics for. */
@@ -66,8 +69,13 @@ public final class LifeSession {
         return record(awaited, totals);
     }
 
+    private LifeTracker tracker() {
+        if (tracker == null) tracker = new LifeTracker(saved.get());
+        return tracker;
+    }
+
     private boolean record(Moment moment, Map<String, Integer> totals) {
-        if (!tracker.record(moment, totals)) return false;
+        if (!tracker().record(moment, totals)) return false;
         awaited = null;
         return true;
     }
