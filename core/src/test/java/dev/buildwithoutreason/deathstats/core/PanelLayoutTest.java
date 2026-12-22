@@ -2,6 +2,8 @@ package dev.buildwithoutreason.deathstats.core;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class PanelLayoutTest {
@@ -9,11 +11,11 @@ class PanelLayoutTest {
     void keepsEverythingApartAndClearOfTheHearts() {
         for (int width = 320; width <= 960; width += 20) {
             for (int height = 240; height <= 540; height += 20) {
-                for (int count = 1; count <= 15; count++) {
-                    int[] texts = new int[count];
-                    for (int i = 0; i < count; i++) texts[i] = 60 + i * 37 % 90;
+                for (int count = 0; count <= 14; count++) {
+                    int[] cells = new int[count];
+                    for (int i = 0; i < count; i++) cells[i] = 40 + i * 37 % 90;
                     for (boolean noted : new boolean[] {false, true}) {
-                        check(PanelLayout.fit(width, height, noted, texts), width, height, texts,
+                        check(PanelLayout.fit(width, height, noted, cells), width, height, cells,
                                 width + "x" + height + ", " + count + " statistics, noted " + noted);
                     }
                 }
@@ -21,44 +23,55 @@ class PanelLayoutTest {
         }
     }
 
-    private static void check(PanelLayout layout, int width, int height, int[] texts, String size) {
-        assertTrue(layout.shown() > 0, size);
-        assertTrue(layout.y(0) >= layout.scoreY() + 9, size);
+    private static void check(PanelLayout layout, int width, int height, int[] cells, String size) {
+        assertEquals(cells.length > 0, layout.shown() > 0, size);
+        assertTrue(layout.timeY() >= layout.scoreY() + 9, size);
+        if (layout.noted()) assertTrue(layout.timeY() >= layout.noteY() + 9, size);
         for (int i = 0; i < layout.shown(); i++) {
-            int end = layout.x(i) + PanelLayout.ICON_SPACE + texts[i];
-            assertTrue(layout.x(i) >= 0 && end <= width, size);
-            assertTrue(layout.y(i) + 16 <= layout.buttonsY(), size);
+            int end = layout.centerX(i) + (cells[i] + 1) / 2;
+            assertTrue(layout.centerX(i) - (cells[i] + 1) / 2 >= 0 && end <= width, size);
+            // The time survived is 18 high with its name under it, and a cell is 25 high.
+            assertTrue(layout.y(i) >= layout.timeY() + 28, size);
+            assertTrue(layout.y(i) + 25 <= layout.buttonsY(), size);
             boolean hasRightNeighbour = i + 1 < layout.shown() && layout.y(i + 1) == layout.y(i);
-            if (hasRightNeighbour) assertTrue(end < layout.x(i + 1), size);
+            if (hasRightNeighbour) assertTrue(end < layout.centerX(i + 1) - cells[i + 1] / 2, size);
         }
         // The hearts are drawn 39 above the bottom edge.
         assertTrue(layout.buttonsY() + 20 <= height - 39, size);
     }
 
     @Test
-    void showsEightInTheNarrowestWindow() {
-        // Survived: 1:23:45, Mob Kills: 12, Distance: 12.34 km, Blocks Mined: 1,234, damage dealt and taken
-        assertEquals(8, PanelLayout.fit(320, 240, false, 92, 68, 104, 104, 114, 114, 80, 80, 70).shown());
+    void showsSixInTheNarrowestWindow() {
+        // Mob Kills, Distance, Blocks Mined, Damage Dealt, Damage Taken, Blocks Placed
+        var layout = PanelLayout.fit(320, 240, true, 46, 54, 64, 68, 72, 72, 72);
+        assertEquals(6, layout.shown());
+        assertEquals(3, layout.columns());
     }
 
     @Test
-    void usesOneColumnForLongText() {
-        var layout = PanelLayout.fit(320, 240, false, 150, 160, 150, 160, 150);
-        assertEquals(4, layout.shown());
-        assertEquals(1, layout.columnsX().length);
+    void usesFewerColumnsForLongNames() {
+        assertEquals(2, PanelLayout.fit(320, 240, false, 130, 140, 130, 140, 130).columns());
+        assertEquals(1, PanelLayout.fit(320, 240, false, 200, 200, 200).columns());
+    }
+
+    @Test
+    void centersEveryRow() {
+        for (int count = 1; count <= 6; count++) {
+            int[] cells = new int[count];
+            Arrays.fill(cells, 60);
+            var layout = PanelLayout.fit(427, 240, false, cells);
+            int row = (count - 1) / 3 * 3;
+            assertEquals(2 * layout.center(), layout.centerX(row) + layout.centerX(count - 1), 1, count + " statistics");
+        }
     }
 
     @Test
     void buttonsFollowTheLastRow() {
-        int shortLife = PanelLayout.fit(427, 240, false, 90, 90).buttonsY();
-        int longLife = PanelLayout.fit(427, 240, false, 90, 90, 90, 90, 90, 90, 90, 90).buttonsY();
-        assertEquals(3 * 18, longLife - shortLife);
-        assertEquals(longLife, PanelLayout.waiting(240).buttonsY());
-    }
-
-    @Test
-    void showsNothingWithoutStatisticsOrRoom() {
-        assertEquals(0, PanelLayout.fit(427, 240, false).shown());
-        assertEquals(0, PanelLayout.fit(100, 240, false, 120, 90).shown());
+        int onlyTime = PanelLayout.fit(427, 240, false).buttonsY();
+        int oneRow = PanelLayout.fit(427, 240, false, 90, 90).buttonsY();
+        int twoRows = PanelLayout.fit(427, 240, false, 90, 90, 90, 90).buttonsY();
+        assertEquals(30, oneRow - onlyTime);
+        assertEquals(30, twoRows - oneRow);
+        assertEquals(twoRows, PanelLayout.waiting(427, 240).buttonsY());
     }
 }

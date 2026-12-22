@@ -15,10 +15,11 @@ public final class DeathScreenArranger {
 
     /** @return the arrangement, or null to leave the screen as Minecraft made it because there is nothing to show */
     public static PanelLayout arrange(Font font, LifeSummary summary, int width, int height, int ticksOpen) {
-        if (summary == null) return ticksOpen < BUTTON_DELAY ? PanelLayout.waiting(height) : null;
-        var layout = PanelLayout.fit(width, height, summary.partial(),
-                summary.lines().stream().mapToInt(line -> font.width(line.text())).toArray());
-        return layout.shown() == 0 ? null : layout;
+        if (summary == null) return ticksOpen < BUTTON_DELAY ? PanelLayout.waiting(width, height) : null;
+        if (summary.isEmpty()) return null;
+        return PanelLayout.fit(width, height, summary.partial(), summary.lines().stream()
+                .mapToInt(line -> Math.max(PanelLayout.ICON_SPACE + font.width(line.value()), font.width(line.label())))
+                .toArray());
     }
 
     /** @param buttons respawn or spectate, then title screen */

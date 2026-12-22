@@ -3,45 +3,45 @@ package dev.buildwithoutreason.deathstats.core;
 import java.util.Arrays;
 
 /**
- * Arranges the death screen around the statistics: the title, cause of death and score move up, the statistics go below
- * them, and the buttons follow side by side.
+ * Arranges the death screen around the statistics: the title, cause of death and score move up, the time survived goes
+ * below them in large text, then the other statistics in centered cells, and the buttons follow side by side.
  *
- * @param top      where the arrangement starts
- * @param noted    whether a note goes above the statistics
- * @param shown    how many statistics fit
- * @param columnsX where each column starts
+ * @param center  the middle of the screen
+ * @param top     where the arrangement starts
+ * @param noted   whether a note goes above the time survived
+ * @param shown   how many statistics fit below the time survived
+ * @param columns how many of them go in a full row
+ * @param pitch   distance between the centers of two neighbours
  */
-public record PanelLayout(int top, boolean noted, int shown, int[] columnsX) {
-    public static final int ICON_SPACE = 20;
+public record PanelLayout(int center, int top, boolean noted, int shown, int columns, int pitch) {
+    /** A cell has an icon and the value in its first line and the name in its second. */
+    public static final int ICON_SPACE = 18;
     public static final int BUTTON_WIDTH = 100;
-    private static final int COLUMNS = 2;
-    private static final int ROWS = 4;
-    private static final int ROW_HEIGHT = 18;
+    private static final int COLUMNS = 3;
+    private static final int ROWS = 2;
+    private static final int ROW_HEIGHT = 30;
+    private static final int TIME_HEIGHT = 34;
     private static final int NOTE_HEIGHT = 13;
-    private static final int GAP = 12;
+    private static final int GAP = 16;
+    private static final int SMALLEST_GAP = 4;
     private static final int MARGIN = 4;
 
-    /** @param textWidths width of each statistic's text, most important first */
-    public static PanelLayout fit(int screenWidth, int screenHeight, boolean noted, int... textWidths) {
-        for (int columns = Math.min(COLUMNS, textWidths.length); columns > 0; columns--) {
-            int shown = Math.min(textWidths.length, ROWS * columns);
-            int[] widths = new int[columns];
-            for (int i = 0; i < shown; i++) {
-                widths[i % columns] = Math.max(widths[i % columns], ICON_SPACE + textWidths[i]);
-            }
-            int total = Arrays.stream(widths).sum() + GAP * (columns - 1);
-            if (total > screenWidth - 2 * MARGIN) continue;
-            int[] x = new int[columns];
-            x[0] = (screenWidth - total) / 2;
-            for (int i = 1; i < columns; i++) x[i] = x[i - 1] + widths[i - 1] + GAP;
-            return new PanelLayout(top(screenHeight), noted, shown, x);
+    /** @param cellWidths width of each statistic, most important first */
+    public static PanelLayout fit(int screenWidth, int screenHeight, boolean noted, int... cellWidths) {
+        for (int columns = COLUMNS; columns > 0; columns--) {
+            int shown = Math.min(cellWidths.length, ROWS * columns);
+            int widest = Arrays.stream(cellWidths, 0, shown).max().orElse(0);
+            int space = screenWidth - 2 * MARGIN - widest;
+            int pitch = columns == 1 ? 0 : Math.min(widest + GAP, space / (columns - 1));
+            if (space < 0 || columns > 1 && pitch < widest + SMALLEST_GAP) continue;
+            return new PanelLayout(screenWidth / 2, top(screenHeight), noted, shown, columns, pitch);
         }
-        return new PanelLayout(top(screenHeight), false, 0, new int[0]);
+        return new PanelLayout(screenWidth / 2, top(screenHeight), noted, 0, 1, 0);
     }
 
     /** Leaves room for every row while the statistics are on their way, so little moves when they arrive. */
-    public static PanelLayout waiting(int screenHeight) {
-        return new PanelLayout(top(screenHeight), false, ROWS * COLUMNS, new int[COLUMNS]);
+    public static PanelLayout waiting(int screenWidth, int screenHeight) {
+        return new PanelLayout(screenWidth / 2, top(screenHeight), false, ROWS * COLUMNS, COLUMNS, 0);
     }
 
     /** Minecraft makes the screen at least 240 high; in taller ones the arrangement sits a little above the middle. */
@@ -65,15 +65,22 @@ public record PanelLayout(int top, boolean noted, int shown, int[] columnsX) {
         return top + 67;
     }
 
-    public int x(int index) {
-        return columnsX[index % columnsX.length];
+    public int timeY() {
+        return top + 68 + (noted ? NOTE_HEIGHT : 0);
+    }
+
+    /** The middle of a cell. Rows that aren't full are centered too. */
+    public int centerX(int index) {
+        int inRow = Math.min(columns, shown - index / columns * columns);
+        return center - (inRow - 1) * pitch / 2 + index % columns * pitch;
     }
 
     public int y(int index) {
-        return top + 68 + (noted ? NOTE_HEIGHT : 0) + index / columnsX.length * ROW_HEIGHT;
+        return timeY() + TIME_HEIGHT + index / columns * ROW_HEIGHT;
     }
 
     public int buttonsY() {
-        return y(shown - 1) + ROW_HEIGHT + 6;
+        int rows = (shown + columns - 1) / columns;
+        return timeY() + TIME_HEIGHT + rows * ROW_HEIGHT + 4;
     }
 }
