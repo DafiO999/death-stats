@@ -1,0 +1,4 @@
+plugins { id 'net.neoforged.moddev' }
+
+ext.minecraftVersion = '26.4'
+apply from: rootProject.file('gradle/neoforge.gradle')

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "deathstats",
+  "version": "${version}",
+  "name": "Death Stats",
+  "description": "Shows what you did since your last death on the death screen: time survived, mobs killed, distance travelled and more.",
+  "authors": ["BuildWithoutReason"],
+  "contact": {
+    "homepage": "https://github.com/DafiO999/death-stats",
+    "sources": "https://github.com/DafiO999/death-stats",
+    "issues": "https://github.com/DafiO999/death-stats/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/deathstats/icon.png",
+  "environment": "client",
+  "mixins": ["deathstats.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabricLoaderVersion}",
+    "minecraft": "${minecraftVersion}",
+    "java": ">=${javaVersion}",
+    "fabric-api": "*"
+  }
+}

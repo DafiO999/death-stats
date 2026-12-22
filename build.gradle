@@ -1,0 +1,25 @@
+plugins {
+    id 'base'
+    id 'net.fabricmc.fabric-loom-remap' apply false
+    id 'net.fabricmc.fabric-loom' apply false
+    id 'net.neoforged.moddev' apply false
+}
+
+subprojects {
+    group = 'dev.buildwithoutreason.deathstats'
+    version = rootProject.mod_version
+    repositories { mavenCentral() }
+}
+
+tasks.register('collectJars', Sync) {
+    group = 'build'
+    description = 'Collects the installable jar of every target in build/release/.'
+    dependsOn subprojects.collect { "${it.path}:build" }
+    into layout.buildDirectory.dir('release')
+    subprojects.findAll { it.name != 'core' }.each { target ->
+        from(target.layout.buildDirectory.dir('libs')) {
+            include "*-${target.version}.jar"
+        }
+    }
+}
+tasks.named('build') { dependsOn 'collectJars' }

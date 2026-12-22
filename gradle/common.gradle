@@ -1,0 +1,54 @@
+apply plugin: 'java'
+
+def javaVersion = minecraftVersion == '1.21.1' ? 21 : 25
+
+base.archivesName = "death-stats-${project.name}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
+sourceSets.main {
+    java.srcDirs = [
+            rootProject.file('core/src/main/java'),
+            rootProject.file('common/src/main/java'),
+            rootProject.file("versions/${minecraftVersion}/src/main/java"),
+            rootProject.file("loaders/${loader}/src/main/java")
+    ]
+    resources.srcDirs = [
+            rootProject.file('common/src/main/resources'),
+            rootProject.file("loaders/${loader}/src/main/resources")
+    ]
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+tasks.named('processResources', ProcessResources) {
+    def metadata = [version: project.version, minecraftVersion: minecraftVersion, javaVersion: javaVersion,
+                    fabricLoaderVersion: rootProject.fabric_loader_version,
+                    // NeoForge renamed this key and warns players about the old one.
+                    iconKey: minecraftVersion == '1.21.1' ? 'logoFile' : 'iconFile']
+    inputs.properties metadata
+    filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'deathstats.mixins.json']) { expand metadata }
+    from(rootProject.file('images/curseforge/icon.png')) { into 'assets/deathstats' }
+}
+
+// A fixed name keeps the same player, and so the same saved life, between runs. -Pworld=<name> opens a world directly.
+ext.clientArguments = ['--username', 'Dev']
+if (project.hasProperty('world')) clientArguments.addAll(['--quickPlaySingleplayer', project.property('world')])
+
+tasks.withType(Jar).configureEach { from(rootProject.file('LICENSE')) }
+
+// Keep development clients inside the project's private display.
+tasks.matching { it.name == 'runClient' }.configureEach {
+    doFirst {
+        def pid = System.getenv('DEATH_STATS_XVFB_PID')
+        def display = System.getenv('DISPLAY') ?: ''
+        def lock = display ==~ /:\d+/ ? new File("/tmp/.X${display.substring(1)}-lock") : null
+        if (!(pid ==~ /\d+/) || !lock?.isFile() || lock.text.trim() != pid ||
+                new File("/proc/$pid/comm").text.trim() != 'Xvfb' ||
+                System.getenv('WAYLAND_DISPLAY') || System.getenv('WAYLAND_SOCKET')) {
+            throw new GradleException('Launch Minecraft with ./tools/hidden-client to use a private Xvfb display.')
+        }
+    }
+}

@@ -1,0 +1,63 @@
+# Gradle caches and build output
+.gradle/
+build/
+out/
+bin/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Minecraft development runs, worlds, logs and crash reports
+run/
+run-*/
+logs/
+crash-reports/
+*.log
+hs_err_pid*
+replay_pid*
+*.hprof
+
+# Local docs, dev notes and release material (CurseForge description, upload notes)
+/docs/
+
+# Videos and other promo material are not kept in git
+promo/
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+
+# Python bytecode from running the release scripts
+__pycache__/
+
+# Local IDE and machine configuration
+.idea/
+.run/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+local.properties
+
+# Local credentials; retain shareable environment templates
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.jks
+*.keystore
+
+# Operating-system files and temporary editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
+*.swo
+*~

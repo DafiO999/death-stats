@@ -1,0 +1,10 @@
+{
+  "deathstats.this_life": "This Life",
+  "deathstats.this_life.partial": "This Life (Partly Recorded)",
+  "deathstats.line": "%s: %s",
+  "deathstats.survived": "Survived",
+  "deathstats.distance": "Distance",
+  "deathstats.blocks_mined": "Blocks Mined",
+  "deathstats.blocks_placed": "Blocks Placed",
+  "deathstats.items_crafted": "Items Crafted"
+}

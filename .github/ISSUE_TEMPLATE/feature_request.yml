@@ -1,0 +1,23 @@
+name: Feature request
+description: A new statistic, a change to the death screen, a Minecraft version or compatibility with another mod.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What you'd like
+      description: What you want to see or do, and why it would be useful or interesting after a death.
+    validations:
+      required: true
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods involved
+      description: For compatibility requests, the mod's name, version and link.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues.
+          required: true

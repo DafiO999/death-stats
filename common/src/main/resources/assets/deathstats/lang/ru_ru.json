@@ -1,0 +1,10 @@
+{
+  "deathstats.this_life": "Эта жизнь",
+  "deathstats.this_life.partial": "Эта жизнь (записана частично)",
+  "deathstats.line": "%s: %s",
+  "deathstats.survived": "Прожито",
+  "deathstats.distance": "Пройдено",
+  "deathstats.blocks_mined": "Добыто блоков",
+  "deathstats.blocks_placed": "Поставлено блоков",
+  "deathstats.items_crafted": "Создано предметов"
+}
