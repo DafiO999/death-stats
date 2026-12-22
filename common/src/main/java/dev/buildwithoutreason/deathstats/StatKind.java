@@ -20,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.IntFunction;
+import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 
 /**
@@ -40,19 +41,23 @@ final class StatKind {
 
     /** The name in the settings file. */
     final String id;
-    /** The item to draw, or null for a heart. */
-    final Item icon;
+    /** Whether its icon is a heart instead of an item. */
+    final boolean heart;
     /** Whether it is shown unless the player hides it. */
     final boolean usual;
     private final Component label;
     private final ToIntFunction<Life> value;
     private final IntFunction<String> format;
     private final int example;
+    /** Finding one takes a look at every item, so it waits until the icon is needed. */
+    private final Supplier<Item> findIcon;
+    private Item icon;
 
-    private StatKind(String id, Item icon, boolean usual, Component label, ToIntFunction<Life> value, IntFunction<String> format,
-                     int example) {
+    private StatKind(String id, Supplier<Item> findIcon, boolean usual, Component label, ToIntFunction<Life> value,
+                     IntFunction<String> format, int example) {
         this.id = id;
-        this.icon = icon;
+        this.findIcon = findIcon;
+        heart = findIcon == null;
         this.usual = usual;
         this.label = label;
         this.value = value;
@@ -76,6 +81,12 @@ final class StatKind {
         return survived;
     }
 
+    /** The item to draw, unless it is a heart. */
+    Item icon() {
+        if (icon == null) icon = findIcon.get();
+        return icon;
+    }
+
     Component label() {
         return label;
     }
@@ -94,16 +105,15 @@ final class StatKind {
     }
 
     private static Map<String, StatKind> find() {
-        Map<String, Item> items = new LinkedHashMap<>();
         Set<String> blocks = new HashSet<>();
         for (Item item : Compat.items()) {
-            items.put(Compat.id(item), item);
             if (item instanceof BlockItem) blocks.add(Compat.id(item));
         }
         Map<String, StatKind> found = new LinkedHashMap<>();
         for (LifeStat stat : LifeStat.values()) {
-            StatKind kind = new StatKind(stat.id, icon(stat), true, Compat.translatable(stat.translationKey),
-                    life -> stat.in(life, blocks::contains), value -> number(stat.format, value), example(stat));
+            StatKind kind = new StatKind(stat.id, stat == LifeStat.DAMAGE_TAKEN ? null : () -> icon(stat), true,
+                    Compat.translatable(stat.translationKey), life -> stat.in(life, blocks::contains),
+                    value -> number(stat.format, value), example(stat));
             if (stat == LifeStat.TIME_SURVIVED) survived = kind;
             else found.put(kind.id, kind);
         }
@@ -112,15 +122,15 @@ final class StatKind {
             if (LifeStat.covers(id) || LEFT_OUT.contains(id)) return;
             String name = id.substring(GENERAL.length());
             boolean modded = !name.startsWith("minecraft:");
-            StatKind kind = new StatKind(id, icon(name, format, items), modded, label("stat.", name),
+            StatKind kind = new StatKind(id, () -> icon(name, format), modded, label("stat.", name),
                     life -> life.gained().getOrDefault(id, 0), format, example(format));
             if (modded) found.put(id, kind);
             else minecraft.add(kind);
         });
         for (String type : Compat.statTypes()) {
             if (type.startsWith("minecraft:")) continue;
-            found.put(type, new StatKind(type, icon(type, StatFormatter.DEFAULT::format, items), true, label("stat_type.", type),
-                    life -> sum(life, type + "/"), StatFormatter.DEFAULT::format, 12));
+            found.put(type, new StatKind(type, () -> icon(type, StatFormatter.DEFAULT::format), true,
+                    label("stat_type.", type), life -> sum(life, type + "/"), StatFormatter.DEFAULT::format, 12));
         }
         for (StatKind kind : minecraft) found.put(kind.id, kind);
         return found;
@@ -151,17 +161,18 @@ final class StatKind {
      * The item of the same mod that the statistic is named after, for example a furnace for interact_with_furnace
      * and a white bed for sleep_in_bed. If there is none, any item of the mod shows whose statistic it is.
      */
-    private static Item icon(String name, IntFunction<String> format, Map<String, Item> items) {
+    private static Item icon(String name, IntFunction<String> format) {
         String words = "_" + name.substring(name.indexOf(':') + 1).replace('/', '_').replace('.', '_') + "_";
         String mod = name.substring(0, name.indexOf(':') + 1);
         Item first = null;
         Item best = null;
         int bestLength = 0;
         int bestExtra = 0;
-        for (Map.Entry<String, Item> entry : items.entrySet()) {
-            if (!entry.getKey().startsWith(mod)) continue;
-            if (first == null) first = entry.getValue();
-            String item = entry.getKey().substring(mod.length());
+        for (Item candidate : Compat.items()) {
+            String id = Compat.id(candidate);
+            if (!id.startsWith(mod)) continue;
+            if (first == null) first = candidate;
+            String item = id.substring(mod.length());
             int start = 0;
             while (start < item.length() && !words.contains("_" + item.substring(start) + "_")) {
                 int next = item.indexOf('_', start);
@@ -169,7 +180,7 @@ final class StatKind {
             }
             int length = item.length() - start;
             if (length > bestLength || length > 0 && length == bestLength && start < bestExtra) {
-                best = entry.getValue();
+                best = candidate;
                 bestLength = length;
                 bestExtra = start;
             }
@@ -191,7 +202,6 @@ final class StatKind {
             case DISTANCE: return Items.LEATHER_BOOTS;
             case BLOCKS_MINED: return Items.IRON_PICKAXE;
             case DAMAGE_DEALT: return Items.IRON_SWORD;
-            case DAMAGE_TAKEN: return null;
             case PLAYER_KILLS: return Items.PLAYER_HEAD;
             case BLOCKS_PLACED: return Items.BRICKS;
             case ITEMS_CRAFTED: return Items.CRAFTING_TABLE;

@@ -24,7 +24,7 @@ public final class LifeSummary {
             id = kind.id;
             label = kind.label();
             this.value = kind.format(value);
-            heart = kind.icon == null;
+            heart = kind.heart;
             icon = heart ? ItemStack.EMPTY : stack(kind);
         }
 
@@ -45,7 +45,7 @@ public final class LifeSummary {
         /** Since 26.1, items know what they are only after the first world was opened. Until then there is no icon. */
         private static ItemStack stack(StatKind kind) {
             try {
-                return new ItemStack(kind.icon);
+                return new ItemStack(kind.icon());
             } catch (RuntimeException e) {
                 return ItemStack.EMPTY;
             }
