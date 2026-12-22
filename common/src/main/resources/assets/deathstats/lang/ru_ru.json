@@ -3,5 +3,18 @@
   "deathstats.distance": "Пройдено",
   "deathstats.blocks_mined": "Добыто блоков",
   "deathstats.blocks_placed": "Поставлено блоков",
-  "deathstats.items_crafted": "Создано предметов"
+  "deathstats.items_crafted": "Создано предметов",
+  "deathstats.edit": "Изменить",
+  "deathstats.editor": "Настройка экрана смерти",
+  "deathstats.editor.hint": "Перетаскивайте мышью. Правой кнопкой — одну статистику.",
+  "deathstats.statistics.hint": "Вместе показаны первые %s, которые не равны нулю.",
+  "deathstats.options": "Настройки",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "Строк статистики: %s",
+  "deathstats.options.title": "Заголовок",
+  "deathstats.options.cause": "Причина смерти",
+  "deathstats.options.score": "Счёт",
+  "deathstats.options.survived": "Время жизни",
+  "deathstats.options.zeros": "Нулевая статистика",
+  "deathstats.options.edit_button": "Кнопка «Изменить»"
 }

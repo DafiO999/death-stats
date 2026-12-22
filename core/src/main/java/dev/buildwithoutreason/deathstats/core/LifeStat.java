@@ -1,5 +1,6 @@
 package dev.buildwithoutreason.deathstats.core;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
 
@@ -28,6 +29,8 @@ public enum LifeStat {
 
     private static final String USED = "minecraft:used/";
 
+    /** The name in the settings file. */
+    public final String id = name().toLowerCase(Locale.ROOT);
     public final Format format;
     public final String translationKey;
     private final Predicate<String> includes;
@@ -48,6 +51,14 @@ public enum LifeStat {
             if (counted.test(entry.getKey())) sum += entry.getValue();
         }
         return (int) Math.min(sum, Integer.MAX_VALUE);
+    }
+
+    /** Whether one of these is the same as a general statistic of Minecraft's, rather than a sum of several. */
+    public static boolean covers(String stat) {
+        for (LifeStat shown : values()) {
+            if (shown != DISTANCE && shown.includes != null && shown.includes.test(stat)) return true;
+        }
+        return false;
     }
 
     private static Predicate<String> custom(String name) {

@@ -52,4 +52,14 @@ public final class ScreenCanvas implements Canvas {
     public void heart(int x, int y) {
         graphics.blit(ICONS, x, y, 52, 0, 9, 9, 256, 256);
     }
+
+    @Override
+    public void fill(int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + height, color);
+    }
+
+    @Override
+    public void gradient(int width, int height, int top, int bottom) {
+        graphics.fillGradient(0, 0, width, height, top, bottom);
+    }
 }

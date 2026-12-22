@@ -1,5 +1,6 @@
 package dev.buildwithoutreason.deathstats;
 
+import dev.buildwithoutreason.deathstats.core.Box;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,4 +20,17 @@ public interface Canvas {
     void clock(int x, int y);
 
     void heart(int x, int y);
+
+    void fill(int x, int y, int width, int height, int color);
+
+    /** Fills from one color at the top to another at the bottom. */
+    void gradient(int width, int height, int top, int bottom);
+
+    /** A thin line around a box. */
+    default void frame(Box box, int color) {
+        fill(box.x - 2, box.y - 2, box.width + 4, 1, color);
+        fill(box.x - 2, box.y + box.height + 1, box.width + 4, 1, color);
+        fill(box.x - 2, box.y - 1, 1, box.height + 2, color);
+        fill(box.x + box.width + 1, box.y - 1, 1, box.height + 2, color);
+    }
 }

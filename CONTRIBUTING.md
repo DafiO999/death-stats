@@ -52,7 +52,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ### Art and images
 
-- The interface looks like vanilla Minecraft: its font, colors, item icons and sprites, and no custom menus.
+- The interface looks like vanilla Minecraft: its font, colors, item icons, sprites and buttons. The mod's own screens are made of the same parts.
 - Images belong in the repository, in the folder for their use: README screenshots in `images/screenshots/` and CurseForge artwork, including the mod icon, in `images/curseforge/`.
 - Every screenshot is taken in the game. Cropping and resizing are fine; generated, painted-over or composited images are not.
 - Save screenshots as JPEG and keep each one to a few hundred KB.
