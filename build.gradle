@@ -44,10 +44,11 @@ releases.each { release ->
             boolean obfuscated = !isAtLeast(game, '26.1')
             apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
             sourceSets.main {
-                java.srcDirs = [rootProject.file('core/src/main/java'), rootProject.file('common/src/main/java'), 'src/main/java']
+                java.srcDirs = [rootProject.file('core/src/main/java'), rootProject.file('common/src/main/java'), 'src/main/java',
+                                rootProject.file('loaders/fabric/src/main/java'), rootProject.file('loaders/fabric/src/api/java')]
                 if (isAtLeast(game, '1.21')) java.srcDir rootProject.file('versions/since-1.21/src/main/java')
                 // Compiled only where its target exists, because Fabric's names for it are looked up there.
-                java.srcDir rootProject.file("versions/${isAtLeast(game, '1.21.11') ? 'since-1.21.11' : 'until-1.21.10'}/src/main/java")
+                if (!isAtLeast(game, '1.21.11')) java.srcDir rootProject.file('versions/until-1.21.10/src/main/java')
             }
             tasks.named('compileJava') {
                 options.release = classVersion(release)
@@ -95,11 +96,17 @@ def releaseJars = releases.collectMany { release ->
             // Every build has the shared classes, and the first build, for the oldest version, provides them.
             duplicatesStrategy = DuplicatesStrategy.EXCLUDE
             includeEmptyDirs = false
-            classes.each { from(it) { include 'dev/**' } }
+            classes.each {
+                from(it) {
+                    include 'dev/**'
+                    if (loader != 'fabric') exclude 'dev/buildwithoutreason/deathstats/fabric/**'
+                }
+            }
             from entry
             def mixins = release.builds.collect { since, game ->
-                def text = isAtLeast(since, '1.21.11') ? 'VisitedTextMixin' : 'RenderedTextMixin'
-                "$since $text v${game.replace('.', '_')}.DrawMixin"
+                // Since 1.21.11 one method places the text for both drawing and the mouse, and DrawMixin is enough.
+                def text = isAtLeast(since, '1.21.11') ? '' : 'RenderedTextMixin '
+                "$since ${text}v${game.replace('.', '_')}.DrawMixin"
             }
             def metadata = [
                     version     : version,

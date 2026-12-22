@@ -29,6 +29,26 @@ To make room, the title moves up and the buttons sit side by side. If there is n
 - **It works on any server.** Only you need the mod: the numbers come from Minecraft's own statistics.
 - **Added the mod to an old world?** If you have died there before, your current life is counted from the moment you added the mod. From the next life on, everything is counted.
 
+## Make it yours
+
+Press **Edit** in the corner of the death screen, or open the mod's settings from the list of mods. On Fabric, that list needs [Mod Menu](https://modrinth.com/mod/modmenu). You see the death screen as it will look:
+
+<p align="center">
+  <img src="images/screenshots/editor.jpg" alt="The death screen in the editor: every part has a frame, Damage Taken has been moved to the top left on its own, and the buttons Statistics, Options, Reset and Done are at the bottom" width="100%">
+</p>
+
+- **Drag** the title, cause of death, score, time survived, statistics or buttons anywhere. They snap to the middle, the edges and their usual place, and the arrow keys move the selected one by a pixel.
+- **Drag with the right mouse button** to move one statistic on its own. Drop it onto the others to put it back, in any order.
+- **Statistics** chooses what is shown and in which order. All of Minecraft's general statistics are there, such as Sneak Time and Times Slept in a Bed.
+- **Options** sets how many rows of statistics there are, hides the parts you don't need, shows statistics that are zero, and switches the mod or the Edit button off.
+
+What you moved stays on the screen in every window size and GUI scale. The settings are in `config/deathstats.json`.
+
+## Other mods
+
+- **Statistics from other mods** appear in the list by themselves, and are shown unless you switch them off. The mod only has to add them the way Minecraft does, so that they are also on its Statistics screen.
+- **Buttons that other mods add** to the death screen stay beside or below Minecraft's own.
+
 ## Download
 
 Every push to `main` builds the jars: open the latest [build](https://github.com/DafiO999/death-stats/actions/workflows/build.yml) and download `jars`. Pick the file for your Minecraft version and loader, and put it in your `mods` folder.

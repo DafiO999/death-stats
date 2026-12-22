@@ -13,6 +13,9 @@
   "license": "MIT",
   "icon": "assets/deathstats/icon.png",
   "environment": "client",
+  "entrypoints": {
+    "modmenu": ["dev.buildwithoutreason.deathstats.fabric.ModMenuEntry"]
+  },
   "mixins": ["deathstats.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabricLoader}",

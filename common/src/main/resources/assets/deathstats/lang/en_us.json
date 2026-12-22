@@ -3,5 +3,18 @@
   "deathstats.distance": "Distance",
   "deathstats.blocks_mined": "Blocks Mined",
   "deathstats.blocks_placed": "Blocks Placed",
-  "deathstats.items_crafted": "Items Crafted"
+  "deathstats.items_crafted": "Items Crafted",
+  "deathstats.edit": "Edit",
+  "deathstats.editor": "Edit Death Screen",
+  "deathstats.editor.hint": "Drag to move. Right-drag to move one statistic.",
+  "deathstats.statistics.hint": "The first %s that aren't zero are shown together.",
+  "deathstats.options": "Options",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "Rows of Statistics: %s",
+  "deathstats.options.title": "Title",
+  "deathstats.options.cause": "Cause of Death",
+  "deathstats.options.score": "Score",
+  "deathstats.options.survived": "Time Survived",
+  "deathstats.options.zeros": "Statistics at Zero",
+  "deathstats.options.edit_button": "Edit Button"
 }

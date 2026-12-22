@@ -65,4 +65,21 @@ public final class ScreenCanvas implements Canvas {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
     }
+
+    @Override
+    public void fill(int x, int y, int width, int height, int color) {
+        GuiComponent.fill(pose, x, y, x + width, y + height, color);
+    }
+
+    @Override
+    public void gradient(int width, int height, int top, int bottom) {
+        new Gradient().draw(pose, width, height, top, bottom);
+    }
+
+    /** Only screens may draw gradients. */
+    private static final class Gradient extends GuiComponent {
+        private void draw(PoseStack pose, int width, int height, int top, int bottom) {
+            fillGradient(pose, 0, 0, width, height, top, bottom);
+        }
+    }
 }

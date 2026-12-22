@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class LifeStatTest {
     private static int count(LifeStat stat, Map<String, Integer> gained) {
@@ -33,6 +33,14 @@ class LifeStatTest {
         assertEquals(12, count(LifeStat.BLOCKS_MINED, Map.of(
                 "minecraft:mined/minecraft:stone", 7,
                 "minecraft:mined/othermod:ore", 5)));
+    }
+
+    @Test
+    void knowsWhichGeneralStatisticsItCovers() {
+        assertTrue(LifeStat.covers("minecraft:custom/minecraft:jump"));
+        assertFalse(LifeStat.covers("minecraft:custom/minecraft:sneak_time"));
+        // The total distance has its parts as separate statistics.
+        assertFalse(LifeStat.covers("minecraft:custom/minecraft:swim_one_cm"));
     }
 
     @Test

@@ -1,8 +1,10 @@
 package dev.buildwithoutreason.deathstats;
 
+import dev.buildwithoutreason.deathstats.core.Life;
 import dev.buildwithoutreason.deathstats.core.LifeSession;
 import dev.buildwithoutreason.deathstats.core.LifeTracker;
 import dev.buildwithoutreason.deathstats.core.LifeTracker.Moment;
+import dev.buildwithoutreason.deathstats.core.Settings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
@@ -11,6 +13,7 @@ import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.world.level.storage.LevelResource;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,13 +24,36 @@ import java.util.Map;
 public final class DeathStats {
     private static StatsFile file;
     private static LifeSession session;
+    private static Life life;
     private static LifeSummary summary;
+    private static JsonFile<Settings> settingsFile;
+    private static Settings settings;
 
     private DeathStats() {}
 
     /** The life that just ended, or null while it isn't known. */
     public static LifeSummary summary() {
         return summary;
+    }
+
+    /** The life in {@link #summary}, or null. */
+    static Life life() {
+        return life;
+    }
+
+    static Settings settings() {
+        if (settings == null) {
+            Path folder = Minecraft.getInstance().gameDirectory.toPath().resolve("config");
+            settingsFile = new JsonFile<>(folder.resolve("deathstats.json"), Settings.class);
+            Settings saved = settingsFile.load();
+            settings = saved == null ? new Settings() : saved.repaired();
+        }
+        return settings;
+    }
+
+    static void saveSettings() {
+        settingsFile.save(settings());
+        if (life != null) summary = LifeSummary.of(life, settings);
     }
 
     public static void onJoin() {
@@ -56,11 +82,15 @@ public final class DeathStats {
         LifeTracker.State before = session.state();
         if (!session.answer(changed)) return;
         LifeTracker.State state = session.state();
-        if (state.dead() && state.lastLife() != null) summary = LifeSummary.of(state.lastLife());
+        if (state.dead() && state.lastLife() != null) {
+            life = state.lastLife();
+            summary = LifeSummary.of(life, settings());
+        }
         if (state != before) file.save(state);
     }
 
     private static void begin(Moment moment) {
+        life = null;
         summary = null;
         if (session == null) return;
         session.begin(moment);

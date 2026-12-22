@@ -1,115 +1,123 @@
 package dev.buildwithoutreason.deathstats;
 
 import dev.buildwithoutreason.deathstats.core.Life;
-import dev.buildwithoutreason.deathstats.core.LifeStat;
-import dev.buildwithoutreason.deathstats.core.Playtime;
+import dev.buildwithoutreason.deathstats.core.PanelLayout;
+import dev.buildwithoutreason.deathstats.core.Settings;
+import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
-import net.minecraft.stats.StatFormatter;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /** A life as the death screen shows it. */
 public final class LifeSummary {
     /** One statistic with its icon and name. */
-    public static final class Line {
+    static final class Line {
+        final String id;
+        final Component label;
+        final String value;
+        private final boolean heart;
         private final ItemStack icon;
-        private final Component label;
-        private final String value;
 
-        private Line(ItemStack icon, Component label, String value) {
-            this.icon = icon;
-            this.label = label;
-            this.value = value;
+        private Line(StatKind kind, int value) {
+            id = kind.id;
+            label = kind.label();
+            this.value = kind.format(value);
+            heart = kind.icon == null;
+            icon = heart ? ItemStack.EMPTY : stack(kind);
         }
 
-        /** The item to draw, or an empty stack for a heart. */
-        public ItemStack icon() {
-            return icon;
+        /** Only the icon, for a list. */
+        static Line icon(StatKind kind) {
+            return new Line(kind, 0);
         }
 
-        public Component label() {
-            return label;
+        void drawIcon(Canvas canvas, int x, int y) {
+            if (heart) canvas.heart(x + 3, y + 3);
+            else if (!icon.isEmpty()) canvas.item(icon, x, y);
         }
 
-        public String value() {
-            return value;
+        int width(Font font) {
+            return Math.max(PanelLayout.ICON_SPACE + font.width(value), font.width(label));
+        }
+
+        /** Since 26.1, items know what they are only after the first world was opened. Until then there is no icon. */
+        private static ItemStack stack(StatKind kind) {
+            try {
+                return new ItemStack(kind.icon);
+            } catch (RuntimeException e) {
+                return ItemStack.EMPTY;
+            }
         }
     }
 
+    private final boolean empty;
     private final Line survived;
     private final List<Line> lines;
+    private final List<Line> moved;
 
-    private LifeSummary(Line survived, List<Line> lines) {
+    private LifeSummary(boolean empty, Line survived, List<Line> lines, List<Line> moved) {
+        this.empty = empty;
         this.survived = survived;
         this.lines = lines;
+        this.moved = moved;
     }
 
-    /** The time survived, which is always there. */
-    public Line survived() {
+    /** Whether nothing happened in this life. */
+    boolean isEmpty() {
+        return empty;
+    }
+
+    Line survived() {
         return survived;
     }
 
-    /** The other statistics that aren't zero, most important first. */
-    public List<Line> lines() {
+    /** The other statistics that the player wants to see, most important first. */
+    List<Line> lines() {
         return lines;
     }
 
-    boolean isEmpty() {
-        return lines.isEmpty() && survived.value().equals(Playtime.format(0));
+    /** The statistics that the player moved on their own. */
+    List<Line> moved() {
+        return moved;
     }
 
-    static LifeSummary of(Life life) {
-        Set<String> blocks = new HashSet<>();
-        for (Item item : Compat.items()) {
-            if (item instanceof BlockItem) blocks.add(Compat.id(item));
-        }
+    /** The widths of {@link #lines}, for the layout. */
+    int[] widths(Font font) {
+        return lines.stream().mapToInt(line -> line.width(font)).toArray();
+    }
+
+    static LifeSummary of(Life life, Settings settings) {
+        return make(life, settings, false);
+    }
+
+    /**
+     * Every statistic that the player wants to see, with an example where there is no number.
+     *
+     * @param life the life to take numbers from, or null
+     */
+    static LifeSummary example(Life life, Settings settings) {
+        return make(life, settings, true);
+    }
+
+    private static LifeSummary make(Life life, Settings settings, boolean examples) {
         List<Line> lines = new ArrayList<>();
-        for (LifeStat stat : LifeStat.values()) {
-            int value = stat.in(life, blocks::contains);
-            if (value > 0 && stat != LifeStat.TIME_SURVIVED) lines.add(line(stat, value));
+        List<Line> moved = new ArrayList<>();
+        int time = value(StatKind.survived(), life, examples);
+        boolean empty = time < 20;
+        for (String id : settings.ordered(StatKind.ids())) {
+            StatKind kind = StatKind.all().get(id);
+            int value = value(kind, life, examples);
+            if (value > 0) empty = false;
+            if (!settings.shows(id, kind.usual) || value == 0 && !settings.zeros()) continue;
+            (settings.place(id) == null ? lines : moved).add(new Line(kind, value));
         }
-        int survived = LifeStat.TIME_SURVIVED.in(life, blocks::contains);
-        return new LifeSummary(line(LifeStat.TIME_SURVIVED, survived), lines);
+        return new LifeSummary(empty, new Line(StatKind.survived(), time), lines, moved);
     }
 
-    private static Line line(LifeStat stat, int value) {
-        return new Line(icon(stat), Compat.translatable(stat.translationKey), number(stat.format, value));
-    }
-
-    private static String number(LifeStat.Format format, int value) {
-        switch (format) {
-            case TIME: return Playtime.format(value);
-            case DISTANCE: return StatFormatter.DISTANCE.format(value);
-            case TENTHS: return StatFormatter.DIVIDE_BY_TEN.format(value);
-            default: return StatFormatter.DEFAULT.format(value);
-        }
-    }
-
-    private static ItemStack icon(LifeStat stat) {
-        switch (stat) {
-            case TIME_SURVIVED: return new ItemStack(Items.CLOCK);
-            case MOB_KILLS: return new ItemStack(Items.ZOMBIE_HEAD);
-            case DISTANCE: return new ItemStack(Items.LEATHER_BOOTS);
-            case BLOCKS_MINED: return new ItemStack(Items.IRON_PICKAXE);
-            case DAMAGE_DEALT: return new ItemStack(Items.IRON_SWORD);
-            case DAMAGE_TAKEN: return ItemStack.EMPTY;
-            case PLAYER_KILLS: return new ItemStack(Items.PLAYER_HEAD);
-            case BLOCKS_PLACED: return new ItemStack(Items.BRICKS);
-            case ITEMS_CRAFTED: return new ItemStack(Items.CRAFTING_TABLE);
-            case FISH_CAUGHT: return new ItemStack(Items.COD);
-            case ANIMALS_BRED: return new ItemStack(Items.WHEAT);
-            case TRADES: return new ItemStack(Items.EMERALD);
-            case ITEMS_ENCHANTED: return new ItemStack(Items.ENCHANTING_TABLE);
-            case CHESTS_OPENED: return new ItemStack(Items.CHEST);
-            case JUMPS: return new ItemStack(Items.RABBIT_FOOT);
-            default: throw new IllegalArgumentException("No icon for " + stat);
-        }
+    private static int value(StatKind kind, Life life, boolean examples) {
+        int value = life == null ? 0 : kind.in(life);
+        return value == 0 && examples ? kind.example() : value;
     }
 }

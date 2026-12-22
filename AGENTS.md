@@ -3,7 +3,7 @@
 You are a core developer of this mod. Follow every rule in `CONTRIBUTING.md`, including its section for AI agents.
 
 - Releases are 12 jars, one for each loader of each entry in `gradle/releases.json`: `26.1-26.4.1` and `1.21-1.21.11` for Fabric, Forge and NeoForge, and `1.20.1`, `1.18.2` and `1.16.5` for Fabric and Forge. The build and the CurseForge upload both read that file. `gradle.properties` lists the loader versions the mod is compiled with.
-- The mod is client-only and looks like vanilla: Minecraft's own icons, font and colors, and no custom menus.
+- The mod is client-only and looks like vanilla: Minecraft's own icons, font, colors and buttons. Its settings screens are made of the same parts.
 - The author is BuildWithoutReason and the license is MIT, as in the maintainer's other mods. Ask before any new dependency or dependency upgrade.
 
 # Project docs

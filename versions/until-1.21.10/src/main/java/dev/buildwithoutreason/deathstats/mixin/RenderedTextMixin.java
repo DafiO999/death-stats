@@ -2,13 +2,21 @@ package dev.buildwithoutreason.deathstats.mixin;
 
 import dev.buildwithoutreason.deathstats.DeathPanel;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** Moves the vanilla text up to Minecraft 1.21.10, where the screen draws it and finds the mouse over it by itself. */
 @Mixin(DeathScreen.class)
-public abstract class RenderedTextMixin implements DeathPanel.Holder {
+public abstract class RenderedTextMixin extends Screen implements DeathPanel.Holder {
+    private RenderedTextMixin(Component title) {
+        super(title);
+    }
+
     @ModifyConstant(method = "render", constant = @Constant(intValue = 30))
     private int deathstats$title(int y) {
         return deathstats$panel().titleY(y);
@@ -46,5 +54,12 @@ public abstract class RenderedTextMixin implements DeathPanel.Holder {
     @ModifyConstant(method = "mouseClicked", constant = @Constant(doubleValue = 94.0), require = 0)
     private double deathstats$clickEnd(double y) {
         return deathstats$panel().causeEndY((int) y);
+    }
+
+    /** The mouse is looked for around the middle of the screen, so it moves back as far as the text moved. */
+    @ModifyVariable(method = "getClickedComponentStyleAt", at = @At("HEAD"), argsOnly = true)
+    private int deathstats$mouseX(int x) {
+        int middle = width / 2;
+        return x + middle - deathstats$panel().causeX(middle);
     }
 }

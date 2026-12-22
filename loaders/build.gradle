@@ -6,7 +6,13 @@
     }
 }
 
+// Only for ConfigScreen, which is the same in every version. The oldest build is one that every Java version can read.
+def shared = files(provider { rootProject.project(':minecraft-1.16.5').sourceSets.main.output.classesDirs })
+
 dependencies {
+    forge1165CompileOnly shared
+    forgeCompileOnly shared
+    neoforgeCompileOnly shared
     forge1165CompileOnly("net.minecraftforge:forge:${forge_1_16_5_version}:universal") { transitive = false }
     forge1165CompileOnly 'org.apache.commons:commons-lang3:3.5'
     forgeCompileOnly("net.minecraftforge:javafmllanguage:${forge_1_18_2_version}") { transitive = false }
