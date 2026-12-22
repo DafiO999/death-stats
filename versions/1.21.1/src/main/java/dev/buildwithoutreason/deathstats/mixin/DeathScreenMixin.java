@@ -60,7 +60,7 @@ public abstract class DeathScreenMixin extends Screen {
     @Inject(method = "render", at = @At("TAIL"))
     private void deathstats$panel(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (deathstats$summary != null && deathstats$layout != null) {
-            PanelRenderer.draw(graphics, font, deathstats$summary, deathstats$layout, width);
+            PanelRenderer.draw(graphics, font, deathstats$summary, deathstats$layout);
         }
     }
 

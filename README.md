@@ -12,16 +12,16 @@
 </p>
 
 <p align="center">
-  <img src="images/screenshots/death-screen.jpg" alt="The death screen, with time survived, mob kills, distance, blocks mined, and damage dealt and taken between the score and the buttons" width="100%">
+  <img src="images/screenshots/death-screen.jpg" alt="The death screen, with the time survived in large text, and mob kills, distance, blocks mined, damage dealt and taken, and blocks placed below it" width="100%">
 </p>
 
 When you die, the death screen sums up the life that just ended, with vanilla icons and text.
 
 ## What it shows
 
-Up to eight of these appear between your score and the buttons, in this order. The ones that are zero are left out:
+The time you survived stands out in large text under your score. Up to six more statistics go below it, in this order. The ones that are zero are left out:
 
-time survived, mob kills, distance, blocks mined, damage dealt, damage taken, player kills, blocks placed, items crafted, fish caught, animals bred, villager trades, items enchanted, chests opened and jumps.
+mob kills, distance, blocks mined, damage dealt, damage taken, player kills, blocks placed, items crafted, fish caught, animals bred, villager trades, items enchanted, chests opened and jumps.
 
 To make room, the title moves up and the buttons sit side by side. If there is nothing to show, the death screen stays as Minecraft made it.
 

@@ -3,7 +3,6 @@ package dev.buildwithoutreason.deathstats;
 import dev.buildwithoutreason.deathstats.core.Life;
 import dev.buildwithoutreason.deathstats.core.LifeStat;
 import dev.buildwithoutreason.deathstats.core.Playtime;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.StatFormatter;
@@ -20,11 +19,17 @@ import java.util.Set;
 /**
  * A life as the death screen shows it.
  *
- * @param partial whether the start of the life was missed, which the screen has to say
+ * @param partial  whether the start of the life was missed, which the screen has to say
+ * @param survived the time survived, which is always there
+ * @param lines    the other statistics that aren't zero, most important first
  */
-public record LifeSummary(boolean partial, List<Line> lines) {
+public record LifeSummary(boolean partial, Line survived, List<Line> lines) {
     /** @param icon the item to draw, or an empty stack for a heart */
-    public record Line(ItemStack icon, Component text) {}
+    public record Line(ItemStack icon, Component label, String value) {}
+
+    boolean isEmpty() {
+        return lines.isEmpty() && survived.value().equals(Playtime.format(0));
+    }
 
     static LifeSummary of(Life life) {
         Set<String> blocks = new HashSet<>();
@@ -34,21 +39,20 @@ public record LifeSummary(boolean partial, List<Line> lines) {
         List<Line> lines = new ArrayList<>();
         for (LifeStat stat : LifeStat.values()) {
             int value = stat.in(life, blocks::contains);
-            if (value > 0) lines.add(new Line(icon(stat), text(stat, value)));
+            if (value > 0 && stat != LifeStat.TIME_SURVIVED) lines.add(line(stat, value));
         }
-        return new LifeSummary(life.partial(), lines);
+        int survived = LifeStat.TIME_SURVIVED.in(life, blocks::contains);
+        return new LifeSummary(life.partial(), line(LifeStat.TIME_SURVIVED, survived), lines);
     }
 
-    /** Written like the vanilla score: a white label and a yellow value. */
-    private static Component text(LifeStat stat, int value) {
+    private static Line line(LifeStat stat, int value) {
         String number = switch (stat.format) {
             case TIME -> Playtime.format(value);
             case DISTANCE -> StatFormatter.DISTANCE.format(value);
             case TENTHS -> StatFormatter.DIVIDE_BY_TEN.format(value);
             case COUNT -> StatFormatter.DEFAULT.format(value);
         };
-        return Component.translatable("deathstats.line", Component.translatable(stat.translationKey),
-                Component.literal(number).withStyle(ChatFormatting.YELLOW));
+        return new Line(icon(stat), Component.translatable(stat.translationKey), number);
     }
 
     private static ItemStack icon(LifeStat stat) {
