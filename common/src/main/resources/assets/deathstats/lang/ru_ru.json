@@ -1,6 +1,5 @@
 {
-  "deathstats.this_life": "Эта жизнь",
-  "deathstats.this_life.partial": "Эта жизнь (записана частично)",
+  "deathstats.partly_recorded": "Записано частично",
   "deathstats.line": "%s: %s",
   "deathstats.survived": "Прожито",
   "deathstats.distance": "Пройдено",
