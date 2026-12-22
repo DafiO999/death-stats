@@ -12,16 +12,18 @@
 </p>
 
 <p align="center">
-  <img src="images/screenshots/death-screen.jpg" alt="The death screen, with time survived, mob kills, distance, blocks mined, and damage dealt and taken above the title" width="100%">
+  <img src="images/screenshots/death-screen.jpg" alt="The death screen, with time survived, mob kills, distance, blocks mined, and damage dealt and taken between the score and the buttons" width="100%">
 </p>
 
 When you die, the death screen sums up the life that just ended, with vanilla icons and text.
 
 ## What it shows
 
-The death screen fits as many of these as your window has room for, in this order, and leaves out the ones that are zero:
+Up to eight of these appear between your score and the buttons, in this order. The ones that are zero are left out:
 
 time survived, mob kills, distance, blocks mined, damage dealt, damage taken, player kills, blocks placed, items crafted, fish caught, animals bred, villager trades, items enchanted, chests opened and jumps.
+
+To make room, the title moves up and the buttons sit side by side. If there is nothing to show, the death screen stays as Minecraft made it.
 
 - **Every world and server is separate.** Your current life is remembered when you leave and continues when you come back.
 - **It works on any server.** Only you need the mod: the numbers come from Minecraft's own statistics.

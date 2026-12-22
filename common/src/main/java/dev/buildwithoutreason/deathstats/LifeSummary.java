@@ -17,8 +17,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** A life as the death screen shows it. */
-public record LifeSummary(Component heading, List<Line> lines) {
+/**
+ * A life as the death screen shows it.
+ *
+ * @param partial whether the start of the life was missed, which the screen has to say
+ */
+public record LifeSummary(boolean partial, List<Line> lines) {
     /** @param icon the item to draw, or an empty stack for a heart */
     public record Line(ItemStack icon, Component text) {}
 
@@ -32,8 +36,7 @@ public record LifeSummary(Component heading, List<Line> lines) {
             int value = stat.in(life, blocks::contains);
             if (value > 0) lines.add(new Line(icon(stat), text(stat, value)));
         }
-        return new LifeSummary(
-                Component.translatable(life.partial() ? "deathstats.this_life.partial" : "deathstats.this_life"), lines);
+        return new LifeSummary(life.partial(), lines);
     }
 
     /** Written like the vanilla score: a white label and a yellow value. */
