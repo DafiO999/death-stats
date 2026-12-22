@@ -139,7 +139,7 @@ Core developers follow every rule above, including pull requests and CI for thei
 - **Releases:**
   1. Open a release pull request that sets `mod_version` in `gradle.properties`, adds the new version at the top of `CHANGELOG.md` and updates the README where needed. Title it `Release X.Y.Z: <short summary>`.
   2. After CI passes, squash-merge it.
-  3. When the maintainer declares the version complete, tag the merge commit `vX.Y.Z`. CI checks the tag and the changelog, builds the jars and publishes them on GitHub Releases with this version's changelog section.
+  3. When the maintainer declares the version complete, tag the merge commit `vX.Y.Z`. CI builds the four jars, publishes them on GitHub Releases and uploads them to CurseForge, each with this version's changelog section. It checks the tag, the changelog and the CurseForge tags before publishing anything.
 - **Local material:** release upload notes, the CurseForge description and other working notes stay in the ignored `docs/` folder and are never committed.
 
 ### AI agents
@@ -148,7 +148,7 @@ AI agents are core developers and follow all of the above. Because they act on t
 
 - commit, push and open pull requests only when the maintainer asks
 - merge pull requests, upload files or change repository settings only when the maintainer asks for that action
-- publish a version on GitHub Releases once the maintainer says it is complete and released. If a version looks finished and the maintainer hasn't said so, they ask whether to publish it and never publish on their own
+- publish a version on GitHub Releases and CurseForge once the maintainer says it is complete and released. If a version looks finished and the maintainer hasn't said so, they ask whether to publish it and never publish on their own
 - never force-push to `main` or rewrite published history
 - commit with the maintainer's own git identity, with no co-author trailers or other AI attribution
 - launch Minecraft only on a private display with silent audio, as described in [AGENTS.md](AGENTS.md)
