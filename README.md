@@ -51,7 +51,7 @@ What you moved stays on the screen in every window size and GUI scale. The setti
 
 ## Download
 
-Every push to `main` builds the jars: open the latest [build](https://github.com/DafiO999/death-stats/actions/workflows/build.yml) and download `jars`. Pick the file for your Minecraft version and loader, and put it in your `mods` folder.
+Get the mod from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/death-stats) or [GitHub Releases](https://github.com/DafiO999/death-stats/releases). Pick the file for your Minecraft version and loader, and put it in your `mods` folder.
 
 | Minecraft | Loader | File | Java |
 |---|---|---|---|
