@@ -1,3 +1,8 @@
+# 0.2.0 — Personal records
+
+- A gold star marks each statistic that beats every earlier life in that world or server, and your longest life so far says so under its time. Switch it off with Mark Records in the options.
+- New translations: Brazilian Portuguese, French, German, Italian, Japanese, Korean, Polish, Simplified Chinese, Spanish and Ukrainian.
+
 # 0.1.0 — First version
 
 - The death screen shows what you did in the life that just ended: time survived, mob kills, distance, blocks mined, damage dealt and taken, and more. The time survived stands out in large text, with up to six other statistics below it.
