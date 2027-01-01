@@ -1,0 +1,22 @@
+{
+  "deathstats.survived": "Tiempo vivo",
+  "deathstats.longest_life": "La vida más larga",
+  "deathstats.distance": "Distancia",
+  "deathstats.blocks_mined": "Bloques picados",
+  "deathstats.blocks_placed": "Bloques colocados",
+  "deathstats.items_crafted": "Objetos fabricados",
+  "deathstats.edit": "Editar",
+  "deathstats.editor": "Editar pantalla de muerte",
+  "deathstats.editor.hint": "Arrastra para mover. Con el botón derecho, una sola estadística.",
+  "deathstats.statistics.hint": "Se muestran juntas las %s primeras que no sean cero.",
+  "deathstats.options": "Opciones",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "Filas de estadísticas: %s",
+  "deathstats.options.title": "Título",
+  "deathstats.options.cause": "Causa de la muerte",
+  "deathstats.options.score": "Puntuación",
+  "deathstats.options.survived": "Tiempo vivo",
+  "deathstats.options.zeros": "Estadísticas a cero",
+  "deathstats.options.records": "Marcar récords",
+  "deathstats.options.edit_button": "Botón Editar"
+}

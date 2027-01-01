@@ -1,0 +1,22 @@
+{
+  "deathstats.survived": "생존 시간",
+  "deathstats.longest_life": "지금까지 가장 긴 삶",
+  "deathstats.distance": "이동 거리",
+  "deathstats.blocks_mined": "채굴한 블록",
+  "deathstats.blocks_placed": "설치한 블록",
+  "deathstats.items_crafted": "제작한 아이템",
+  "deathstats.edit": "편집",
+  "deathstats.editor": "사망 화면 편집",
+  "deathstats.editor.hint": "드래그하여 이동합니다. 우클릭 드래그로 통계 하나만 이동합니다.",
+  "deathstats.statistics.hint": "0이 아닌 처음 %s개가 함께 표시됩니다.",
+  "deathstats.options": "설정",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "통계 줄 수: %s",
+  "deathstats.options.title": "제목",
+  "deathstats.options.cause": "사망 원인",
+  "deathstats.options.score": "점수",
+  "deathstats.options.survived": "생존 시간",
+  "deathstats.options.zeros": "0인 통계",
+  "deathstats.options.records": "신기록 표시",
+  "deathstats.options.edit_button": "편집 버튼"
+}

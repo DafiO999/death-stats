@@ -1,0 +1,22 @@
+{
+  "deathstats.survived": "生存時間",
+  "deathstats.longest_life": "これまでで最長",
+  "deathstats.distance": "移動距離",
+  "deathstats.blocks_mined": "採掘したブロック",
+  "deathstats.blocks_placed": "設置したブロック",
+  "deathstats.items_crafted": "クラフトしたアイテム",
+  "deathstats.edit": "編集",
+  "deathstats.editor": "死亡画面の編集",
+  "deathstats.editor.hint": "ドラッグで移動。右ドラッグで統計を1つだけ移動。",
+  "deathstats.statistics.hint": "0でない最初の%s個がまとめて表示されます。",
+  "deathstats.options": "設定",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "統計の行数: %s",
+  "deathstats.options.title": "タイトル",
+  "deathstats.options.cause": "死因",
+  "deathstats.options.score": "スコア",
+  "deathstats.options.survived": "生存時間",
+  "deathstats.options.zeros": "0の統計",
+  "deathstats.options.records": "新記録に印を付ける",
+  "deathstats.options.edit_button": "編集ボタン"
+}
