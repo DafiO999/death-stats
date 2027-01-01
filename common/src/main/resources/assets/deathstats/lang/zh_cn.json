@@ -1,0 +1,22 @@
+{
+  "deathstats.survived": "存活时间",
+  "deathstats.longest_life": "迄今最长的一生",
+  "deathstats.distance": "移动距离",
+  "deathstats.blocks_mined": "挖掘方块数",
+  "deathstats.blocks_placed": "放置方块数",
+  "deathstats.items_crafted": "合成物品数",
+  "deathstats.edit": "编辑",
+  "deathstats.editor": "编辑死亡界面",
+  "deathstats.editor.hint": "拖动以移动。用右键拖动可单独移动一项统计。",
+  "deathstats.statistics.hint": "同时显示前 %s 项不为零的统计。",
+  "deathstats.options": "选项",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "统计行数：%s",
+  "deathstats.options.title": "标题",
+  "deathstats.options.cause": "死亡原因",
+  "deathstats.options.score": "分数",
+  "deathstats.options.survived": "存活时间",
+  "deathstats.options.zeros": "显示为零的统计",
+  "deathstats.options.records": "标记新纪录",
+  "deathstats.options.edit_button": "编辑按钮"
+}

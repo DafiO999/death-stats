@@ -1,0 +1,22 @@
+{
+  "deathstats.survived": "Прожито",
+  "deathstats.longest_life": "Найдовше життя",
+  "deathstats.distance": "Відстань",
+  "deathstats.blocks_mined": "Блоків добуто",
+  "deathstats.blocks_placed": "Блоків поставлено",
+  "deathstats.items_crafted": "Предметів створено",
+  "deathstats.edit": "Редагувати",
+  "deathstats.editor": "Редагування екрана смерті",
+  "deathstats.editor.hint": "Перетягуйте мишею. Правою кнопкою — одну статистику.",
+  "deathstats.statistics.hint": "Разом показано перші %s, які не дорівнюють нулю.",
+  "deathstats.options": "Налаштування",
+  "deathstats.options.enabled": "Death Stats",
+  "deathstats.options.rows": "Рядків статистики: %s",
+  "deathstats.options.title": "Заголовок",
+  "deathstats.options.cause": "Причина смерті",
+  "deathstats.options.score": "Рахунок",
+  "deathstats.options.survived": "Час життя",
+  "deathstats.options.zeros": "Нульова статистика",
+  "deathstats.options.records": "Позначати рекорди",
+  "deathstats.options.edit_button": "Кнопка «Редагувати»"
+}
