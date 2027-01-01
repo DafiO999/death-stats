@@ -46,12 +46,14 @@ class SettingsTest {
         settings.show("jumps", false);
         settings.put("title", new Spot(0, 0));
         settings.nextRows();
+        settings.toggleRecords();
         settings.resetStatistics();
         assertTrue(settings.shows("jumps", true));
         assertFalse(settings.shows(Element.TITLE));
         settings.resetOptions();
         assertTrue(settings.shows(Element.TITLE));
         assertEquals(2, settings.rows());
+        assertTrue(settings.records());
         assertNotNull(settings.place("title"));
         settings.resetPlaces();
         assertNull(settings.place("title"));

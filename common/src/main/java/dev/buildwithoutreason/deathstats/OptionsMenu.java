@@ -31,6 +31,7 @@ final class OptionsMenu extends Menu {
         toggle("deathstats.options.score", Element.SCORE);
         toggle("deathstats.options.survived", Element.SURVIVED);
         toggle("deathstats.options.zeros", settings::zeros, settings::toggleZeros);
+        toggle("deathstats.options.records", settings::records, settings::toggleRecords);
         toggle("deathstats.options.edit_button", settings::editButton, settings::toggleEditButton);
         button(Compat.translatable("controls.reset"), width / 2 - 155, height - 25, BUTTON_WIDTH, () -> {
             settings.resetOptions();

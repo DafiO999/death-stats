@@ -1,5 +1,6 @@
 {
   "deathstats.survived": "Прожито",
+  "deathstats.longest_life": "Самая долгая жизнь",
   "deathstats.distance": "Пройдено",
   "deathstats.blocks_mined": "Добыто блоков",
   "deathstats.blocks_placed": "Поставлено блоков",
@@ -16,5 +17,6 @@
   "deathstats.options.score": "Счёт",
   "deathstats.options.survived": "Время жизни",
   "deathstats.options.zeros": "Нулевая статистика",
+  "deathstats.options.records": "Отмечать рекорды",
   "deathstats.options.edit_button": "Кнопка «Изменить»"
 }

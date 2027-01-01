@@ -18,6 +18,8 @@ public final class Settings {
     private boolean editButton = true;
     /** Whether statistics that are zero are shown too. */
     private boolean zeros = false;
+    /** Whether statistics that beat every earlier life are marked. */
+    private boolean records = true;
     private int rows = 2;
     /** Only what the player switched on or off. */
     private Map<String, Boolean> shown = new LinkedHashMap<>();
@@ -60,6 +62,14 @@ public final class Settings {
 
     public void toggleZeros() {
         zeros = !zeros;
+    }
+
+    public boolean records() {
+        return records;
+    }
+
+    public void toggleRecords() {
+        records = !records;
     }
 
     /** How many rows of statistics there can be. */
@@ -146,6 +156,7 @@ public final class Settings {
         enabled = usual.enabled;
         editButton = usual.editButton;
         zeros = usual.zeros;
+        records = usual.records;
         rows = usual.rows;
         shown.keySet().removeIf(Settings::isElement);
     }

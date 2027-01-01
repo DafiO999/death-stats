@@ -23,11 +23,18 @@ The time you survived stands out in large text under your score. Up to six more 
 
 mob kills, distance, blocks mined, damage dealt, damage taken, player kills, blocks placed, items crafted, fish caught, animals bred, villager trades, items enchanted, chests opened and jumps.
 
+A gold star marks each statistic that beats every earlier life in that world or server, and your longest life so far says so under its time.
+
+<p align="center">
+  <img src="images/screenshots/records.jpg" alt="The death screen after the longest life yet, with gold stars next to mob kills, distance and damage taken" width="100%">
+</p>
+
 To make room, the title moves up and the buttons sit side by side. If there is nothing to show, the death screen stays as Minecraft made it.
 
 - **Every world and server is separate.** Your current life is remembered when you leave and continues when you come back.
 - **It works on any server.** Only you need the mod: the numbers come from Minecraft's own statistics.
 - **Added the mod to an old world?** If you have died there before, your current life is counted from the moment you added the mod. From the next life on, everything is counted.
+- **Records start with the mod.** Only lives it has counted are compared, so your first one has nothing to beat.
 
 ## Make it yours
 
@@ -40,7 +47,7 @@ Press **Edit** in the corner of the death screen, or open the mod's settings fro
 - **Drag** the title, cause of death, score, time survived, statistics or buttons anywhere. They snap to the middle, the edges and their usual place, and the arrow keys move the selected one by a pixel.
 - **Drag with the right mouse button** to move one statistic on its own. Drop it onto the others to put it back, in any order.
 - **Statistics** chooses what is shown and in which order. All of Minecraft's general statistics are there, such as Sneak Time and Times Slept in a Bed.
-- **Options** sets how many rows of statistics there are, hides the parts you don't need, shows statistics that are zero, and switches the mod or the Edit button off.
+- **Options** sets how many rows of statistics there are, hides the parts you don't need, shows statistics that are zero, stops marking records, and switches the mod or the Edit button off.
 
 What you moved stays on the screen in every window size and GUI scale. The settings are in `config/deathstats.json`.
 

@@ -45,7 +45,7 @@ class LifeStatTest {
 
     @Test
     void ignoresTotalsThatShrank() {
-        assertEquals(Map.of("b", 2), Life.between(Map.of("a", 5, "b", 1), Map.of("a", 3, "b", 3)).gained());
+        assertEquals(Map.of("b", 2), Life.between(Map.of("a", 5, "b", 1), Map.of("a", 3, "b", 3), Map.of()).gained());
     }
 
     @Test

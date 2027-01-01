@@ -60,7 +60,7 @@ public final class DeathStats {
     public static void onJoin() {
         Minecraft minecraft = Minecraft.getInstance();
         file = new StatsFile(minecraft.gameDirectory.toPath(), world(minecraft), minecraft.player.getUUID());
-        session = new LifeSession(file.load());
+        session = new LifeSession(file.load(), StatKind::measure);
         begin(Moment.JOIN);
         // The first summary takes the longest, so it is made here behind the loading screen and not at the first death.
         LifeSummary.of(new Life(Collections.emptyMap()), settings());
