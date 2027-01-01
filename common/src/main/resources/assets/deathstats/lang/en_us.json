@@ -1,5 +1,6 @@
 {
   "deathstats.survived": "Survived",
+  "deathstats.longest_life": "Longest Life Yet",
   "deathstats.distance": "Distance",
   "deathstats.blocks_mined": "Blocks Mined",
   "deathstats.blocks_placed": "Blocks Placed",
@@ -16,5 +17,6 @@
   "deathstats.options.score": "Score",
   "deathstats.options.survived": "Time Survived",
   "deathstats.options.zeros": "Statistics at Zero",
+  "deathstats.options.records": "Mark Records",
   "deathstats.options.edit_button": "Edit Button"
 }

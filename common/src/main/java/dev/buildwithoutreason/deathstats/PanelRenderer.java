@@ -10,6 +10,7 @@ import net.minecraft.client.gui.Font;
 final class PanelRenderer {
     static final int WHITE = 0xFFFFFFFF;
     static final int YELLOW = 0xFFFFFF55;
+    static final int GOLD = 0xFFFFAA00;
     /** The clock to the left of the time. The same space to its right keeps the time in the middle. */
     private static final int CLOCK_SPACE = 20;
 
@@ -35,9 +36,9 @@ final class PanelRenderer {
 
     private static void drawLine(Canvas canvas, Font font, LifeSummary.Line line, Box box) {
         int center = box.centerX();
-        int x = center - (PanelLayout.ICON_SPACE + font.width(line.value)) / 2;
+        int x = center - (PanelLayout.ICON_SPACE + line.valueWidth(font)) / 2;
         line.drawIcon(canvas, x, box.y);
-        canvas.text(line.value, x + PanelLayout.ICON_SPACE, box.y + 4, YELLOW);
+        line.drawValue(canvas, font, x + PanelLayout.ICON_SPACE, box.y + 4);
         canvas.centeredText(line.label, center, box.y + 16, WHITE);
     }
 
@@ -46,6 +47,6 @@ final class PanelRenderer {
         int x = box.centerX() - font.width(survived.value);
         canvas.clock(x - CLOCK_SPACE, box.y);
         canvas.largeText(survived.value, x, box.y, YELLOW);
-        canvas.centeredText(survived.label, box.centerX(), box.y + 19, WHITE);
+        canvas.centeredText(survived.label, box.centerX(), box.y + 19, survived.record ? GOLD : WHITE);
     }
 }

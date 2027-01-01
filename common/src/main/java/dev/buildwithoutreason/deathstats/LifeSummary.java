@@ -14,23 +14,30 @@ import java.util.List;
 public final class LifeSummary {
     /** One statistic with its icon and name. */
     static final class Line {
+        private static final String STAR = "\u2605";
+        private static final int STAR_GAP = 3;
+
         final String id;
         final Component label;
         final String value;
+        /** Whether the value is higher than in every life before. */
+        final boolean record;
         private final boolean heart;
         private final ItemStack icon;
 
-        private Line(StatKind kind, int value) {
+        private Line(StatKind kind, int value, boolean record) {
             id = kind.id;
-            label = kind.label();
+            label = record && kind == StatKind.survived()
+                    ? Compat.literal(STAR + " " + Compat.translatable("deathstats.longest_life").getString()) : kind.label();
             this.value = kind.format(value);
+            this.record = record;
             heart = kind.heart;
             icon = heart ? ItemStack.EMPTY : stack(kind);
         }
 
         /** Only the icon, for a list. */
         static Line icon(StatKind kind) {
-            return new Line(kind, 0);
+            return new Line(kind, 0, false);
         }
 
         void drawIcon(Canvas canvas, int x, int y) {
@@ -38,8 +45,18 @@ public final class LifeSummary {
             else if (!icon.isEmpty()) canvas.item(icon, x, y);
         }
 
+        /** Draws the value, with a star after it if it is a record. */
+        void drawValue(Canvas canvas, Font font, int x, int y) {
+            canvas.text(value, x, y, PanelRenderer.YELLOW);
+            if (record) canvas.text(STAR, x + font.width(value) + STAR_GAP, y, PanelRenderer.GOLD);
+        }
+
+        int valueWidth(Font font) {
+            return font.width(value) + (record ? STAR_GAP + font.width(STAR) : 0);
+        }
+
         int width(Font font) {
-            return Math.max(PanelLayout.ICON_SPACE + font.width(value), font.width(label));
+            return Math.max(PanelLayout.ICON_SPACE + valueWidth(font), font.width(label));
         }
 
         /** Since 26.1, items know what they are only after the first world was opened. Until then there is no icon. */
@@ -111,9 +128,14 @@ public final class LifeSummary {
             int value = value(kind, life, examples);
             if (value > 0) empty = false;
             if (!settings.shows(id, kind.usual) || value == 0 && !settings.zeros()) continue;
-            (settings.place(id) == null ? lines : moved).add(new Line(kind, value));
+            (settings.place(id) == null ? lines : moved).add(line(kind, value, life, settings));
         }
-        return new LifeSummary(empty, new Line(StatKind.survived(), time), lines, moved);
+        return new LifeSummary(empty, line(StatKind.survived(), time, life, settings), lines, moved);
+    }
+
+    private static Line line(StatKind kind, int value, Life life, Settings settings) {
+        // An example is no record, so this looks at the life itself.
+        return new Line(kind, value, settings.records() && life != null && life.isRecord(kind.id, kind.in(life)));
     }
 
     private static int value(StatKind kind, Life life, boolean examples) {

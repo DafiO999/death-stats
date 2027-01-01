@@ -13,6 +13,7 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,6 +80,15 @@ final class StatKind {
     static StatKind survived() {
         all();
         return survived;
+    }
+
+    /** The value of every statistic in a life, by its ID, without the ones that are zero. */
+    static Map<String, Integer> measure(Life life) {
+        Map<String, Integer> values = new HashMap<>();
+        for (StatKind kind : all().values()) values.put(kind.id, kind.in(life));
+        values.put(survived.id, survived.in(life));
+        values.values().removeIf(value -> value == 0);
+        return values;
     }
 
     /** The item to draw, unless it is a heart. */

@@ -13,7 +13,7 @@ class LifeSessionTest {
     private static final String JUMPS = "minecraft:custom/minecraft:jump";
 
     private final Map<String, Integer> totals = new HashMap<>(Map.of(LifeTracker.DEATHS, 0, TIME, 0, JUMPS, 0));
-    private final LifeSession session = new LifeSession(() -> null);
+    private final LifeSession session = new LifeSession(() -> null, Life::gained);
     /** Between two answers with totals, a server before Minecraft 1.17 waits for more than this many ticks. */
     private final int limit = 300;
     private int sinceAnswer = limit + 1;
@@ -104,7 +104,7 @@ class LifeSessionTest {
 
     @Test
     void leavesTheSavedStateAloneUntilTheServerAnswers() {
-        LifeSession session = new LifeSession(() -> fail("The saved state may still be loading"));
+        LifeSession session = new LifeSession(() -> fail("The saved state may still be loading"), Life::gained);
         session.begin(Moment.JOIN);
         for (int i = 0; i < 100; i++) session.tick();
     }

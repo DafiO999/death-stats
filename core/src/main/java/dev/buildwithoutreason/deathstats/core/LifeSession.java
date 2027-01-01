@@ -4,6 +4,7 @@ import dev.buildwithoutreason.deathstats.core.LifeTracker.Moment;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -19,6 +20,7 @@ public final class LifeSession {
 
     private final Map<String, Integer> totals = new HashMap<>();
     private final Supplier<LifeTracker.State> saved;
+    private final Function<Life, Map<String, Integer>> measure;
     /** Null until the saved state is needed, which gives it time to load. */
     private LifeTracker tracker;
     /** What the next answer is for, or null if nothing was asked. */
@@ -27,9 +29,13 @@ public final class LifeSession {
     private int ticksSinceMoment;
     private int ticksSinceTotals;
 
-    /** @param saved gives the saved state for this world and player, or null if there is none */
-    public LifeSession(Supplier<LifeTracker.State> saved) {
+    /**
+     * @param saved   gives the saved state for this world and player, or null if there is none
+     * @param measure gives the statistics of a life that can become records
+     */
+    public LifeSession(Supplier<LifeTracker.State> saved, Function<Life, Map<String, Integer>> measure) {
         this.saved = saved;
+        this.measure = measure;
     }
 
     public LifeTracker.State state() {
@@ -70,7 +76,7 @@ public final class LifeSession {
     }
 
     private LifeTracker tracker() {
-        if (tracker == null) tracker = new LifeTracker(saved.get());
+        if (tracker == null) tracker = new LifeTracker(saved.get(), measure);
         return tracker;
     }
 

@@ -3,6 +3,7 @@ package dev.buildwithoutreason.deathstats.core;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Splits a player's ever-growing statistics into lives.
@@ -45,12 +46,17 @@ public final class LifeTracker {
         }
     }
 
+    private final Function<Life, Map<String, Integer>> measure;
     private State state;
     /** Set by a death that isn't in the totals yet, or that happened before the mod was installed. */
     private boolean unrecordedDeath;
 
-    /** @param state the saved state for this world and player, or null if there is none */
-    public LifeTracker(State state) {
+    /**
+     * @param state   the saved state for this world and player, or null if there is none
+     * @param measure gives the statistics of a life that can become records
+     */
+    public LifeTracker(State state, Function<Life, Map<String, Integer>> measure) {
+        this.measure = measure;
         this.state = state;
     }
 
@@ -91,11 +97,17 @@ public final class LifeTracker {
             return state.dead;
         }
         Life life = null;
-        if (state != null) life = Life.between(state.lifeStart, totals);
-        else if (deaths(totals) == 1) life = Life.between(Collections.emptyMap(), totals);
+        if (state != null) life = Life.between(state.lifeStart, totals, best());
+        else if (deaths(totals) == 1) life = Life.between(Collections.emptyMap(), totals, best());
         state = new State(totals, true, life);
         unrecordedDeath = false;
         return true;
+    }
+
+    /** The most of each statistic in the lives so far. */
+    private Map<String, Integer> best() {
+        if (state == null || state.lastLife == null) return Collections.emptyMap();
+        return state.lastLife.bestAfter(measure.apply(state.lastLife));
     }
 
     private void start(Map<String, Integer> totals) {
